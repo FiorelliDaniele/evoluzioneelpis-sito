@@ -258,13 +258,13 @@ const S={
   extra:'<label class="l" for="x1">Celebrante</label><select id="x1"><option>Sacerdote del Santuario</option><option>Sacerdote che accompagna il gruppo</option></select>',
   mailRules:["La celebrazione ha una durata massima di 40 minuti.","Vi chiediamo di presentarvi in Santuario 10 minuti prima dell'orario prenotato.","Dopo la celebrazione vi preghiamo di conservare un clima di silenzio e raccoglimento."],
   third:"Lingua della celebrazione",thirdOpt:["Italiano","Inglese","Spagnolo","Polacco","Tedesco"]},
- catechesi:{t:"Catechesi",sub:"Incontro di <b>catechesi</b> per gruppi",icon:"i-book",cap:60,max:60,price:0,
-  bullets:["Per parrocchie, scuole, cresimandi e giovani","Durata circa 30 minuti","Gruppi da 10 a 60 persone"],
+ catechesi:{t:"Catechesi",sub:"Incontro di <b>catechesi</b> per gruppi",icon:"i-book",cap:120,max:120,price:0,one:true,
+  bullets:["Per parrocchie, scuole, cresimandi e giovani","Durata circa 30 minuti","Un solo gruppo per orario, fino a 120 persone"],
   desc:"Un incontro guidato da un frate o da un catechista sul gesto della Spogliazione e sulla testimonianza di San Carlo Acutis.",
   days:[1,2,3,4,5,6],slots:{fer:["09:30","11:00","15:00","16:30"],fest:["15:00","16:30"]},
   info:"",
   rules:"Il gruppo deve essere accompagnato da almeno un responsabile maggiorenne. Non è richiesto alcun biglietto: è gradita un'offerta libera.",
-  warn:"",min:10,
+  warn:"Per gruppi superiori alle 120 persone occorre contattare la Segreteria allo 075.6971311.",min:1,
   extra:'<label class="l" for="x1">Tema dell\'incontro</label><select id="x1"><option>La Spogliazione di San Francesco</option><option>San Carlo Acutis, l\'autostrada per il Cielo</option><option>Da concordare</option></select>',
   third:"Tipologia di gruppo",thirdOpt:["Parrocchia","Scuola","Cresimandi / Comunioni","Gruppo giovani","Altro"]},
  porta:{t:"Porta dell'Antico Episcopio",sub:"Visita guidata alla <b>Porta dell'Antico Episcopio</b>",icon:"i-door",cap:25,max:25,price:3,
@@ -322,7 +322,7 @@ function seed(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;re
 const actBlocks=(svc,k)=>((DB&&DB.blocks)||[]).filter(x=>!x.removed&&x.svc===svc&&x.k===k);
 const closed=(svc,k)=>actBlocks(svc,k).some(x=>x.all);
 const blocked=(svc,k)=>closed(svc,k)?S[svc].cap:actBlocks(svc,k).reduce((a,x)=>a+x.posti,0);
-function posti(svc,d,t){const k=key(d)+t;if(closed(svc,k))return 0;return Math.max(0,S[svc].cap-usedBy(svc,k)-blocked(svc,k))}
+function posti(svc,d,t){const k=key(d)+t;if(closed(svc,k))return 0;if(S[svc].one&&usedBy(svc,k)>0)return 0;return Math.max(0,S[svc].cap-usedBy(svc,k)-blocked(svc,k))}
 const pubSlots=(svc,d)=>slotsFor(svc,d).filter(t=>!closed(svc,key(d)+t));
 function openDay(svc,d){const max=new Date(today);max.setDate(max.getDate()+120);return d>today&&d<=max&&S[svc].days.includes(d.getDay())}
 function slotsFor(svc,d){return d.getDay()===0?S[svc].slots.fest:S[svc].slots.fer}
@@ -555,7 +555,7 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 let F={svc:'',stato:'',from:key(today),q:'',occD:'',cv:'settimana',cd:key(today),cs:'',cf:''};
 const SH={messe:'Messe',catechesi:'Catechesi',porta:'Porta',museo:'Museo'};
 const GG=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
-function slotInfo(svc,d,t){const kk=key(d)+t,c=S[svc].cap,u=usedBy(svc,kk),cl=closed(svc,kk),bl=cl?Math.max(0,c-u):Math.min(blocked(svc,kk),Math.max(0,c-u)),free=cl?0:Math.max(0,c-u-bl);return{c,u,bl,cl,free,nota:actBlocks(svc,kk).map(x=>x.nota).join(', ')}}
+function slotInfo(svc,d,t){const kk=key(d)+t,c=S[svc].cap,u=usedBy(svc,kk),cl=closed(svc,kk),bl=cl?Math.max(0,c-u):Math.min(blocked(svc,kk),Math.max(0,c-u)),free=cl||(S[svc].one&&u>0)?0:Math.max(0,c-u-bl);return{c,u,bl,cl,free,nota:actBlocks(svc,kk).map(x=>x.nota).join(', ')}}
 const match=i=>!F.cf||(F.cf==='liberi'&&i.free>0)||(F.cf==='pieni'&&i.free===0)||(F.cf==='prenotati'&&i.u>0)||(F.cf==='bloccati'&&i.bl>0);
 const tint=i=>{if(i.cl)return 't-cl';const pc=(i.u+i.bl)/i.c;return pc>=1?'t-full':pc>=.75?'t-p3':pc>=.4?'t-p2':pc>0?'t-p1':'t-p0'};
 function calHtml(){
