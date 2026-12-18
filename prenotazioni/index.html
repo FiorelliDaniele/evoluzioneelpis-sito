@@ -262,7 +262,7 @@ const S={
   bullets:["Per parrocchie, scuole, cresimandi e giovani","Durata circa 45 minuti","Gruppi da 10 a 60 persone"],
   desc:"Un incontro guidato da un frate o da un catechista sul gesto della Spogliazione e sulla testimonianza di San Carlo Acutis.",
   days:[1,2,3,4,5,6],slots:{fer:["09:30","11:00","15:00","16:30"],fest:["15:00","16:30"]},
-  info:"Le catechesi si svolgono nella sala del Vescovado. È possibile concordare il tema con i responsabili del gruppo.",
+  info:"",
   rules:"Il gruppo deve essere accompagnato da almeno un responsabile maggiorenne. Non è richiesto alcun biglietto: è gradita un'offerta libera.",
   warn:"Gruppi con meno di 10 partecipanti possono unirsi a un altro gruppo nello stesso turno.",min:10,
   extra:'<label class="l" for="x1">Tema dell\'incontro</label><select id="x1"><option>La Spogliazione di San Francesco</option><option>San Carlo Acutis, l\'autostrada per il Cielo</option><option>Da concordare</option></select>',
@@ -443,7 +443,7 @@ function service(k){
  if(!st||st.svc!==k)st={svc:k,step:0,n:'',tickets:{intero:0,ridotto:0},date:null,time:null,month:null,data:{},pay:'',priv:{}};
  app.innerHTML=`<div class="wrap"><div class="svc">
  <aside class="side"><a class="pill" href="#home" style="align-self:flex-start">← Torna indietro</a>
-  <div class="acc"><details><summary>Informazioni</summary><div class="in"><p>${s.desc}</p><p>${s.info}</p></div></details><details><summary>Regolamento</summary><div class="in"><p>${s.rules}</p></div></details><details><summary>Come arrivare</summary><div class="in"><p>Il Santuario si trova in Piazza del Vescovado, a 5 minuti a piedi da Piazza del Comune. Parcheggi consigliati: Mojano e Porta Nuova (navetta/scale mobili).</p></div></details></div>
+  <div class="acc"><details><summary>Informazioni</summary><div class="in"><p>${s.desc}</p>${s.info?`<p>${s.info}</p>`:''}</div></details><details><summary>Regolamento</summary><div class="in"><p>${s.rules}</p></div></details><details><summary>Come arrivare</summary><div class="in"><p>Il Santuario si trova in Piazza del Vescovado, a 5 minuti a piedi da Piazza del Comune. Parcheggi consigliati: Mojano e Porta Nuova (navetta/scale mobili).</p></div></details></div>
   <div class="contact"><svg aria-hidden="true"><use href="#i-phone"/></svg><div><b>Contattaci</b><span>Telefono: +39 075 000 0000</span></div></div>
   <div class="contact"><svg aria-hidden="true"><use href="#i-mail"/></svg><div><b>E-mail</b><span>reliquiecarloacutis@gmail.com</span></div></div>
   <div class="contact"><svg aria-hidden="true"><use href="#i-pin"/></svg><div><b>Indirizzo</b><span>Piazza del Vescovado, 3<br>06081 Assisi (PG) · Italia</span></div></div>
