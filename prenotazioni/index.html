@@ -45,6 +45,7 @@ button,input,select,textarea{font:inherit;font-size:16px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:16px 0 48px}
 .card{background:var(--saio);color:var(--saioInk);border-radius:12px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px;text-decoration:none;transition:transform .15s}
 .card:hover{transform:translateY(-2px)}
+.card.off{opacity:.55}
 .card:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
 .card svg{width:34px;height:34px}
 .card h3{font-size:24px;color:#fff}
@@ -267,7 +268,7 @@ const S={
   warn:"Per gruppi superiori alle 120 persone occorre contattare la Segreteria allo 075.6971311.",min:1,
   extra:'<label class="l" for="x1">Tema dell\'incontro</label><select id="x1"><option>La Spogliazione di San Francesco</option><option>San Carlo Acutis, l\'autostrada per il Cielo</option><option>Da concordare</option></select>',
   third:"Tipologia di gruppo",thirdOpt:["Parrocchia","Scuola","Cresimandi / Comunioni","Gruppo giovani","Altro"]},
- porta:{t:"Porta dell'Antico Episcopio",sub:"Visita guidata alla <b>Porta dell'Antico Episcopio</b>",icon:"i-door",cap:25,max:25,price:3,
+ porta:{off:"Le prenotazioni per la visita alla Porta dell'Antico Episcopio saranno attive nelle prossime settimane.",t:"Porta dell'Antico Episcopio",sub:"Visita guidata alla <b>Porta dell'Antico Episcopio</b>",icon:"i-door",cap:25,max:25,price:3,
   bullets:["Visita guidata di circa 30 minuti","Turni ogni mezz'ora","Massimo 25 persone per turno"],
   desc:"Il luogo dell'antico palazzo vescovile dove avvenne la Spogliazione: la porta, le mura medievali e la storia dell'episcopio.",
   days:[2,3,4,5,6,0],slots:{fer:["10:00","10:30","11:00","11:30","12:00","15:00","15:30","16:00","16:30","17:00"],fest:["10:30","11:00","11:30","15:30","16:00","16:30"]},
@@ -275,7 +276,7 @@ const S={
   rules:"Il percorso include gradini e pavimentazione irregolare. Segnalare in anticipo partecipanti con disabilità.",
   warn:"Ogni turno non può superare le 25 persone: i gruppi più numerosi devono prenotare più turni consecutivi.",
   extra:'',third:"Lingua della visita",thirdOpt:["Italiano","Inglese"]},
- museo:{t:"Museo della Memoria",sub:"Visita al <b>Museo della Memoria</b> · Assisi 1943–1944",icon:"i-church",cap:30,max:30,price:5,
+ museo:{off:"Le prenotazioni per il Museo della Memoria non sono ancora attive.",t:"Museo della Memoria",sub:"Visita al <b>Museo della Memoria</b> · Assisi 1943–1944",icon:"i-church",cap:30,max:30,price:5,
   bullets:["La rete di Assisi che salvò gli ebrei","Visita di circa 40 minuti","Massimo 30 persone per turno"],
   desc:"Il museo racconta come, tra il 1943 e il 1944, il Vescovo, religiosi e cittadini di Assisi nascosero e salvarono centinaia di ebrei.",
   days:[2,3,4,5,6,0],slots:{fer:["10:00","11:00","12:00","15:00","16:00","17:00"],fest:["10:00","11:00","15:00","16:00"]},
@@ -422,9 +423,11 @@ function home(){
  document.title="Prenotazioni Santuario Spogliazione";
  app.innerHTML=`<section class="hero">${heroSvg()}<div class="wrap"><div class="txt"><h1>Prenota la tua visita al Santuario della Spogliazione</h1><p>Messe, catechesi e visite nel luogo dove Francesco si spogliò di tutto davanti al Vescovo di Assisi.</p></div></div></section>
  <div class="wrap"><div class="intro"><p>Benvenuti! Il Santuario accoglie pellegrini e visitatori presso la chiesa di Santa Maria Maggiore e il Vescovado, dove riposa San Carlo Acutis. L'ingresso in chiesa per i singoli fedeli è libero. Per i gruppi (parrocchie, scuole, associazioni, agenzie) è necessaria la prenotazione, per garantire l'accoglienza ed evitare attese.</p><p>Scegli qui sotto il servizio che desideri prenotare. Per richieste particolari contatta la segreteria del Santuario.</p></div>
- <div class="grid">${ORDER.map(k=>{const s=S[k];return `<a class="card" href="#${k}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><h3>${s.t}</h3><ul>${s.bullets.map(b=>`<li>${b}</li>`).join('')}</ul><span class="go">Procedi <span aria-hidden="true">→</span></span></a>`}).join('')}</div>
+ <div class="grid">${ORDER.map(k=>{const s=S[k];return `<a class="card${s.off?' off':''}" href="#${k}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><h3>${s.t}</h3><ul>${s.bullets.map(b=>`<li>${b}</li>`).join('')}</ul><span class="go">${s.off?'Prossimamente':'Procedi <span aria-hidden="true">→</span>'}</span></a>`}).join('')}</div>
  ${API?'':'<p class="note">Prototipo dimostrativo: disponibilità, orari e prezzi sono dati di esempio.</p>'}</div>`;
 }
+function offPage(k){const s=S[k];document.title=s.t+' · Prenotazioni';
+ app.innerHTML=`<div class="wrap" style="padding:40px 0 60px"><h1>${s.t}</h1><p class="warn" style="margin:20px 0">${s.off} Per informazioni contatta la Segreteria allo 075.6971311.</p><a href="#home">← Torna ai servizi</a></div>`}
 function heroSvg(){
  let w='';for(let i=0;i<9;i++)w+=`<rect x="${620+i*62}" y="${150+(i%3)*10}" width="46" height="${120-(i%3)*10}" fill="var(--stone2)" opacity=".7"/>`;
  return `<svg viewBox="0 0 1200 360" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
@@ -670,7 +673,7 @@ if(!DB.users.some(x=>x.u==='annamaria')){DB.users.push({u:'annamaria',pwh:'57a2a
 }
 async function route(){const h=location.hash.slice(1);
  if(API&&h!=='admin'){LOADED=false;loading();try{await pubLoad()}catch(e){app.innerHTML=`<div class="wrap"><p class="warn" style="margin:40px 0">Il servizio di prenotazione non è raggiungibile in questo momento. Riprova tra qualche minuto.</p></div>`;return}if(location.hash.slice(1)!==h)return}
- if(h==='admin'){st=null;admin()}else if(S[h])service(h);else{st=null;home()}window.scrollTo(0,0)}
+ if(h==='admin'){st=null;admin()}else if(S[h]&&S[h].off){st=null;offPage(h)}else if(S[h])service(h);else{st=null;home()}window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
 route();
 }
