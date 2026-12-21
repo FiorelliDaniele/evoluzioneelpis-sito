@@ -290,7 +290,7 @@ const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","ag
 const app=document.getElementById('app');
 const dlg=document.getElementById('dlg'),slotsEl=document.getElementById('slots');
 const LS='ssp-demo-v3';
-const API='';/* URL dell'app web Google Apps Script (termina con /exec). Vuoto = modalità dimostrativa nel browser */
+const API='https://script.google.com/macros/s/AKfycbyWy_RIb6D8UZ3hxSqHBTPTg3VzMpjUU5F5TWunvitt2LCXW8tVadhaur4svKYyeHVSFg/exec';/* URL dell'app web Google Apps Script (termina con /exec). Vuoto = modalità dimostrativa nel browser */
 let SESS=null;try{SESS=JSON.parse(sessionStorage.getItem('ssp-sess')||'null')}catch(e){}
 let LOADED=false,SNAP=null;
 function saveSess(){try{SESS?sessionStorage.setItem('ssp-sess',JSON.stringify(SESS)):sessionStorage.removeItem('ssp-sess')}catch(e){}}
