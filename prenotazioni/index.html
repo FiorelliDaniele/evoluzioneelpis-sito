@@ -241,7 +241,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 
 <main id="app"></main>
 
-<footer><div class="wrap"><span>Santuario della Spogliazione · Piazza del Vescovado, Assisi (PG)</span><span>Prototipo: orari, posti, prezzi e contatti sono segnaposto da confermare.</span></div></footer>
+<footer><div class="wrap"><span>Santuario della Spogliazione · Piazza del Vescovado, Assisi (PG)</span><span id="protoNote">Prototipo: orari, posti, prezzi e contatti sono segnaposto da confermare.</span></div></footer>
 
 <dialog id="mdlg" aria-labelledby="mdT"><div class="dh"><h3 id="mdT">Email inviata</h3><button class="x" id="mdX" aria-label="Chiudi">×</button></div><div id="mdB" style="padding:0 18px 4px"></div></dialog>
 <dialog id="dlg" aria-labelledby="dlgT"><div class="dh"><h3 id="dlgT">Seleziona orario</h3><button class="x" id="dlgX" aria-label="Chiudi">×</button></div><div class="slots" id="slots"></div></dialog>
@@ -252,7 +252,7 @@ const S={
  messe:{t:"Sante Messe",sub:"Prenotazione <b>Santa Messa</b> per gruppi",icon:"i-candle",cap:160,max:160,min:10,price:0,
   bullets:["Per gruppi di pellegrini e parrocchie","Possibilità di celebrare con il proprio sacerdote","Gruppi fino a 160 persone"],
   desc:"Partecipa o celebra una Santa Messa nel Santuario dove Francesco si spogliò di tutto davanti al Vescovo e dove riposa San Carlo Acutis.",
-  days:[0,1,2,3,4,5,6],slots:{fer:["07:30","09:00","11:00","17:00","18:00"],fest:["08:00","10:00","11:30","18:00"]},
+  days:[0,1,2,3,4,5,6],festivi:true,slots:{fer:["09:00","10:00","11:00","12:00","15:00","16:00"],fest:["08:30","17:00"]},
   info:"La prenotazione garantisce i posti al gruppo. I sacerdoti che desiderano concelebrare o presiedere devono presentare il celebret in sacrestia.",
   rules:"Presentarsi 10 minuti prima. La celebrazione dura al massimo 40 minuti. Durante la celebrazione è vietato scattare foto.",
   warn:"Ogni celebrazione può accogliere al massimo 160 persone prenotate.",
@@ -326,7 +326,9 @@ const blocked=(svc,k)=>closed(svc,k)?S[svc].cap:actBlocks(svc,k).reduce((a,x)=>a
 function posti(svc,d,t){const k=key(d)+t;if(closed(svc,k))return 0;if(S[svc].one&&usedBy(svc,k)>0)return 0;return Math.max(0,S[svc].cap-usedBy(svc,k)-blocked(svc,k))}
 const pubSlots=(svc,d)=>slotsFor(svc,d).filter(t=>!closed(svc,key(d)+t));
 function openDay(svc,d){const max=new Date(today);max.setDate(max.getDate()+120);return d>today&&d<=max&&S[svc].days.includes(d.getDay())}
-function slotsFor(svc,d){return d.getDay()===0?S[svc].slots.fest:S[svc].slots.fer}
+function pasqua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
+function festivo(d){const md=(d.getMonth()+1)+'-'+d.getDate();if(['1-1','1-6','4-25','5-1','6-2','8-15','10-4','11-1','12-8','12-25','12-26'].includes(md))return true;const p=pasqua(d.getFullYear());p.setDate(p.getDate()+1);return key(p)===key(d)}
+function slotsFor(svc,d){return d.getDay()===0||(S[svc].festivi&&festivo(d))?S[svc].slots.fest:S[svc].slots.fer}
 const pd=s=>{const [y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
 function seedDB(){
  DB={bookings:[],mail:[],blocks:[],users:(DB&&DB.users)||null};if(!DB.users)seedUsers();const N=["Parrocchia San Michele, Bergamo","Liceo Galilei, Perugia","Cresimandi Santa Rita, Roma","Gruppo giovani Azione Cattolica, Bari","Pellegrinaggio diocesi di Cracovia","Scuola media Pascoli, Foligno","Unitalsi Toscana","Parrocchia Sacro Cuore, Torino","Associazione Amici di Carlo, Milano","Oratorio Don Bosco, Napoli","Famiglia Bianchi","Gruppo Terza Età, Spoleto"];
@@ -675,6 +677,7 @@ async function route(){const h=location.hash.slice(1);
  if(API&&h!=='admin'){LOADED=false;loading();try{await pubLoad()}catch(e){app.innerHTML=`<div class="wrap"><p class="warn" style="margin:40px 0">Il servizio di prenotazione non è raggiungibile in questo momento. Riprova tra qualche minuto.</p></div>`;return}if(location.hash.slice(1)!==h)return}
  if(h==='admin'){st=null;admin()}else if(S[h]&&S[h].off){st=null;offPage(h)}else if(S[h])service(h);else{st=null;home()}window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
+if(API)document.getElementById("protoNote")?.remove();
 route();
 }
 </script>
