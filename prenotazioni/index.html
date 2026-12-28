@@ -83,6 +83,7 @@ button,input,select,textarea{font:inherit;font-size:16px}
 .box h4{margin:0 0 10px;font-size:17px}
 .warn{background:var(--warnBg);color:var(--warnInk);border-radius:10px;padding:14px 16px;margin:14px 0}
 .warn b{display:block;margin-bottom:4px}
+.hl{display:block;background:var(--warnBg);color:var(--warnInk);border-radius:8px;padding:10px 12px;margin-bottom:10px}
 .price{background:var(--infoBg);border-radius:10px;padding:12px 16px;margin:10px 0 14px;font-size:17px}
 .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
 .f .full{grid-column:1/-1}
@@ -250,13 +251,13 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 {
 const S={
  messe:{t:"Sante Messe",sub:"Prenotazione <b>Santa Messa</b> per gruppi",icon:"i-candle",cap:160,max:160,min:10,price:0,
-  bullets:["Per gruppi di pellegrini e parrocchie","Possibilità di celebrare con il proprio sacerdote","Gruppi fino a 160 persone"],
+  bullets:["Per gruppi di pellegrini e parrocchie","Solo con il proprio Celebrante","Gruppi fino a 160 persone"],
   desc:"Partecipa o celebra una Santa Messa nel Santuario dove Francesco si spogliò di tutto davanti al Vescovo e dove riposa San Carlo Acutis.",
   days:[0,1,2,3,4,5,6],festivi:true,slots:{fer:["09:00","10:00","11:00","12:00","15:00","16:00"],fest:["08:30","17:00"]},
   info:"La prenotazione garantisce i posti al gruppo. I sacerdoti che desiderano concelebrare o presiedere devono presentare il celebret in sacrestia.",
-  rules:"Presentarsi 10 minuti prima. La celebrazione dura al massimo 40 minuti. Durante la celebrazione è vietato scattare foto.",
+  rules:'<b class="hl">Le Sante Messe sono prenotabili solo se il gruppo ha il proprio Celebrante.</b>Presentarsi 10 minuti prima. La celebrazione dura al massimo 40 minuti. Durante la celebrazione è vietato scattare foto.',
   warn:"Ogni celebrazione può accogliere al massimo 160 persone prenotate.",
-  extra:'<label class="l" for="x1">Celebrante</label><select id="x1"><option>Sacerdote del Santuario</option><option>Sacerdote che accompagna il gruppo</option></select>',
+  extra:'<input type="hidden" id="x1" value="Sacerdote che accompagna il gruppo">',
   mailRules:["La celebrazione ha una durata massima di 40 minuti.","Vi chiediamo di presentarvi in Santuario 10 minuti prima dell'orario prenotato.","Dopo la celebrazione vi preghiamo di conservare un clima di silenzio e raccoglimento."],
   third:"Lingua della celebrazione",thirdOpt:["Italiano","Inglese","Spagnolo","Polacco","Tedesco"]},
  catechesi:{t:"Catechesi",sub:"Incontro di <b>catechesi</b> per gruppi",icon:"i-book",cap:120,max:120,price:0,one:true,
@@ -344,7 +345,7 @@ function seedDB(){
   DB.bookings.push(b);sendMail(b,'confermata',b.creata);if(b.stato==='Annullata')sendMail(b,'annullata',b.creata)}
  seedBlocks();persist();
 }
-function celebForm(c){return `<div class="celeb hidden" id="celeb"><h5>Dati del sacerdote celebrante</h5>
+function celebForm(c){return `<div class="celeb hidden" id="celeb"><h5>Dati del Celebrante del gruppo</h5>
  <div><label class="l" for="cT">Titolo</label><select id="cT">${['Don','Padre','Fra','Mons.','Sac.'].map(o=>`<option ${c.titolo===o?'selected':''}>${o}</option>`).join('')}</select></div>
  <div><label class="l" for="cN">Nome <span class="req">*</span></label><input type="text" id="cN" value="${esc(c.nome||'')}"></div>
  <div><label class="l" for="cC">Cognome <span class="req">*</span></label><input type="text" id="cC" value="${esc(c.cognome||'')}"></div>
@@ -464,7 +465,7 @@ function render(){
  const nav=(next='Avanti')=>`<div class="err" id="err" role="alert"></div><div class="nav"><button class="pill ghost" id="prev" ${st.step===0?'disabled':''}>Indietro</button><button class="pill" id="next">${next}</button></div>`;
  if(st.step===0){
   const opts=Array.from({length:s.max-(s.min||1)+1},(_,i)=>i+(s.min||1));
-  b.innerHTML=`<div class="box"><h4>Partecipanti</h4><p>La prenotazione è <b>${st.svc==='messe'||st.svc==='catechesi'?'obbligatoria per gruppi composti da almeno 10 persone':'obbligatoria per i gruppi'}</b>${st.svc==='messe'||st.svc==='catechesi'?'':' e consigliata per i singoli'}. ${s.desc}</p>
+  b.innerHTML=`<div class="box"><h4>Partecipanti</h4><p>La prenotazione è <b>${st.svc==='messe'||st.svc==='catechesi'?'obbligatoria per gruppi composti da almeno 10 persone':'obbligatoria per i gruppi'}</b>${st.svc==='messe'||st.svc==='catechesi'?'':' e consigliata per i singoli'}.${st.svc==='messe'?' <b>Le Sante Messe sono prenotabili solo se il gruppo ha il proprio Celebrante.</b>':''} ${s.desc}</p>
   ${s.warn?`<div class="warn"><b>Attenzione!</b>${s.warn}</div>`:''}
   ${s.price?`<h4>Biglietti</h4><div class="f"><div><label class="l" for="tI">Intero (${eur(s.price)})</label><input type="number" id="tI" min="0" max="${s.max}" value="${st.tickets.intero}"></div><div><label class="l" for="tR">Ridotto (${eur(s.price*.6)})</label><input type="number" id="tR" min="0" max="${s.max}" value="${st.tickets.ridotto}"></div></div><p class="legend" id="tot"></p>`
   :`<label class="l" for="nP">Seleziona numero di persone</label><select id="nP" style="max-width:220px"><option value="">Seleziona</option>${opts.map(o=>`<option ${+st.n===o?'selected':''}>${o}</option>`).join('')}</select>`}</div>${nav()}`;
