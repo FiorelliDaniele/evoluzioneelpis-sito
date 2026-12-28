@@ -326,8 +326,8 @@ const blocked=(svc,k)=>closed(svc,k)?S[svc].cap:actBlocks(svc,k).reduce((a,x)=>a
 function posti(svc,d,t){const k=key(d)+t;if(closed(svc,k))return 0;if(S[svc].one&&usedBy(svc,k)>0)return 0;return Math.max(0,S[svc].cap-usedBy(svc,k)-blocked(svc,k))}
 const pubSlots=(svc,d)=>slotsFor(svc,d).filter(t=>!closed(svc,key(d)+t));
 function openDay(svc,d){const max=new Date(today);max.setDate(max.getDate()+120);return d>today&&d<=max&&S[svc].days.includes(d.getDay())}
-function pasqua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da)}
-function festivo(d){const md=(d.getMonth()+1)+'-'+d.getDate();if(['1-1','1-6','4-25','5-1','6-2','8-15','10-4','11-1','12-8','12-25','12-26'].includes(md))return true;const p=pasqua(d.getFullYear());p.setDate(p.getDate()+1);return key(p)===key(d)}
+/* Feste religiose (oltre alle domeniche): precetto in Italia + San Rufino e San Francesco */
+function festivo(d){return ['1-1','1-6','8-12','8-15','10-4','11-1','12-8','12-25'].includes((d.getMonth()+1)+'-'+d.getDate())}
 function slotsFor(svc,d){return d.getDay()===0||(S[svc].festivi&&festivo(d))?S[svc].slots.fest:S[svc].slots.fer}
 const pd=s=>{const [y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
 function seedDB(){
