@@ -258,7 +258,8 @@ const S={
   rules:'<b class="hl">Le Sante Messe sono prenotabili solo se il gruppo ha il proprio Celebrante.</b>Presentarsi 10 minuti prima. La celebrazione dura al massimo 40 minuti. Durante la celebrazione è vietato scattare foto.',
   warn:"Ogni celebrazione può accogliere al massimo 160 persone prenotate.",
   extra:'<input type="hidden" id="x1" value="Sacerdote che accompagna il gruppo">',
-  mailRules:["La celebrazione ha una durata massima di 40 minuti.","Vi chiediamo di presentarvi in Santuario 10 minuti prima dell'orario prenotato.","Dopo la celebrazione vi preghiamo di conservare un clima di silenzio e raccoglimento."],
+  mailRules:["La celebrazione ha una durata massima di 40 minuti.","Vi chiediamo di presentarvi in Santuario 10 minuti prima dell'orario prenotato.","Dopo la celebrazione vi preghiamo di conservare un clima di silenzio e raccoglimento.","Eventuali variazioni del numero dei partecipanti non comunicate (entro il giorno precedente) potranno pregiudicare l'accoglienza in Chiesa."],
+  mailAvviso:"Si raccomanda la puntualità degli orari e il rispetto dei tempi concessi, al fine di evitare sovrapposizioni con le prenotazioni successive.",
   third:"Lingua della celebrazione",thirdOpt:["Italiano","Inglese","Spagnolo","Polacco","Tedesco"]},
  catechesi:{t:"Catechesi",sub:"Incontro di <b>catechesi</b> per gruppi",icon:"i-book",cap:120,max:120,price:0,one:true,
   bullets:["Per parrocchie, scuole, cresimandi e giovani","Durata circa 30 minuti","Un solo gruppo per orario, fino a 120 persone"],
@@ -410,11 +411,12 @@ function blockForm(){const T=document.getElementById('mdT'),B=document.getElemen
   DB.op=by;persist();F.occD=dv;document.getElementById('mdlg').close();admin();
   if(all&&warn.length){const m=document.createElement('p');m.className='warn';m.innerHTML=`<b>Attenzione</b>Negli orari ${warn.join(', ')} ci sono già prenotazioni: restano valide, ma conviene avvisare i gruppi.`;document.querySelector('.blocks').prepend(m)}};
  const d=document.getElementById('mdlg');if(!d.open)d.showModal()}
-const MT={curia:"Richiesta di verifica del celebret alla Curia",ricevuta:"Abbiamo ricevuto la tua richiesta di prenotazione",confermata:"La tua prenotazione è confermata",annullata:"La tua prenotazione è stata annullata"};
+const MT={modificata:"Numero dei partecipanti aggiornato",curia:"Richiesta di verifica del celebret alla Curia",ricevuta:"Abbiamo ricevuto la tua richiesta di prenotazione",confermata:"La tua prenotazione è confermata",annullata:"La tua prenotazione è stata annullata"};
 function sendMail(b,tipo,when){DB.mail.unshift({id:b.id+'-'+tipo+'-'+DB.mail.length,bid:b.id,tipo,to:b.data.email,subj:`${MT[tipo]} · ${S[b.svc].t} · ${b.id}`,at:when||new Date().toISOString()})}
 function mailHtml(m){const b=DB.bookings.find(x=>x.id===m.bid);if(!b)return'';const s=S[b.svc],d=b.data;
  const body={ricevuta:`<p>la Segreteria del Santuario ha ricevuto la tua richiesta. La verificheremo e riceverai una seconda email di conferma entro 48 ore.</p>`,
-  confermata:`<p>siamo lieti di confermare la tua prenotazione. Presenta questo codice all'ingresso.</p>${s.mailRules?`<p><b>Indicazioni per la celebrazione</b></p><ul class="rules">${s.mailRules.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p>Ti chiediamo di arrivare 10 minuti prima dell\'orario indicato.</p>'}${b.celebret?`<p>Abbiamo ricevuto il celebret di ${esc((b.data.cel.titolo||'')+' '+b.data.cel.nome+' '+b.data.cel.cognome)}: verrà verificato dalla sacrestia prima della celebrazione.</p>`:''}`,
+  confermata:`<p>siamo lieti di confermare la tua prenotazione. Presenta questo codice all'ingresso.</p>${s.mailAvviso?`<p class="hl"><b>${s.mailAvviso}</b></p>`:''}${s.mailRules?`<p><b>Indicazioni per la celebrazione</b></p><ul class="rules">${s.mailRules.map(x=>`<li>${x}</li>`).join('')}</ul>`:'<p>Ti chiediamo di arrivare 10 minuti prima dell\'orario indicato.</p>'}${b.celebret?`<p>Abbiamo ricevuto il celebret di ${esc((b.data.cel.titolo||'')+' '+b.data.cel.nome+' '+b.data.cel.cognome)}: verrà verificato dalla sacrestia prima della celebrazione.</p>`:''}${b.tok?`<p>Se cambia il numero dei partecipanti puoi aggiornarlo tu, entro il giorno precedente la celebrazione: <a href="#modifica/${esc(b.id)}/${esc(b.tok)}">Modifica il numero dei partecipanti</a></p>`:''}`,
+  modificata:`<p>ti confermiamo che il numero dei partecipanti della tua prenotazione è stato aggiornato a <b>${esc(b.n)}</b>.</p>${s.mailAvviso?`<p class="hl"><b>${s.mailAvviso}</b></p>`:''}`,
   annullata:`<p>ti informiamo che la prenotazione indicata qui sotto è stata annullata. Per una nuova data puoi prenotare di nuovo online o contattare la Segreteria.</p>`}[m.tipo];
  return `<div class="mail"><dl class="mh"><dt>Da</dt><dd>Santuario della Spogliazione &lt;reliquiecarloacutis@gmail.com&gt;</dd><dt>A</dt><dd>${esc(m.to)}</dd><dt>Oggetto</dt><dd><b>${esc(m.subj)}</b></dd><dt>Inviata</dt><dd>${new Date(m.at).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'})}</dd></dl>
  <div class="mb"><div class="bar">Santuario della Spogliazione · Assisi</div><div class="c"><p>Gentile ${esc(d.nome)} ${esc(d.cognome)}${d.gruppo?` (${esc(d.gruppo)})`:''},</p>${body}
@@ -683,7 +685,19 @@ if(!Array.isArray(DB.blocks)){DB.blocks=[];seedBlocks();persist()}
 if(!Array.isArray(DB.users)){seedUsers();persist()}
 if(!DB.users.some(x=>x.u==='annamaria')){DB.users.push({u:'annamaria',pwh:'57a2a832b2c003d24739fa75f54273e67c9a65266e9afe5351166e8bf18c9cbe',nome:'Annamaria Sarnelli',email:'sarnelliannamaria29@gmail.com',ruolo:'Amministratore',cambiaPw:true});persist()}
 }
+async function modifica(id,tok){st=null;document.title='Modifica partecipanti · Prenotazioni';loading();let r;
+ try{r=await api('manage',{id,tok})}catch(e){app.innerHTML=`<div class="wrap" style="padding:40px 0 60px"><h1>Modifica prenotazione</h1><p class="warn">${esc(e.message)}</p><a href="#home">← Torna ai servizi</a></div>`;return}
+ const b=r.booking,e=r.edit,s=S[b.svc];const opts=[];if(e.ok)for(let i=e.min;i<=e.max;i++)opts.push(i);
+ app.innerHTML=`<div class="wrap" style="padding:32px 0 60px;max-width:640px"><h1>Modifica numero dei partecipanti</h1>
+ <div class="box"><dl class="sum"><dt>Codice</dt><dd>${esc(b.id)}</dd><dt>Servizio</dt><dd>${esc(s.t)}</dd><dt>Data</dt><dd>${fmt(pd(b.date))}</dd><dt>Orario</dt><dd>${esc(b.time)}</dd><dt>Referente</dt><dd>${esc(b.nome+' '+b.cognome)}</dd>${b.gruppo?`<dt>Gruppo</dt><dd>${esc(b.gruppo)}</dd>`:''}<dt>Partecipanti attuali</dt><dd><b id="curN">${esc(b.n)}</b></dd></dl>
+ ${e.ok?`<label class="l" for="newN" style="margin-top:16px">Nuovo numero di partecipanti (da ${e.min} a ${e.max})</label><select id="newN" style="max-width:220px">${opts.map(o=>`<option ${o==b.n?'selected':''}>${o}</option>`).join('')}</select>
+ <p class="err" id="err" role="alert"></p><button class="pill" id="saveN" style="margin-top:12px">Salva la modifica</button>`:`<p class="warn">${esc(e.motivo||'Modifica non disponibile.')}</p>`}
+ ${s.mailAvviso?`<p class="hl" style="margin-top:18px"><b>${s.mailAvviso}</b></p>`:''}</div><p style="margin-top:16px"><a href="#home">← Torna ai servizi</a></p></div>`;
+ const bt=document.getElementById('saveN');if(bt)bt.onclick=async()=>{const er=document.getElementById('err');er.textContent='';bt.disabled=true;bt.textContent='Salvataggio…';
+  try{const x=await api('changeN',{id,tok,n:+document.getElementById('newN').value});document.getElementById('curN').textContent=x.booking.n;bt.textContent='Salvato';er.style.color='inherit';er.textContent=x.invariato?'Il numero era già questo: nessuna modifica.':'Fatto! Ti abbiamo inviato un\'email di conferma con il nuovo numero.';setTimeout(()=>{bt.disabled=false;bt.textContent='Salva la modifica'},1500)}
+  catch(e2){bt.disabled=false;bt.textContent='Salva la modifica';er.textContent=e2.message}}}
 async function route(){const h=location.hash.slice(1);
+ const mm=/^modifica\/(SP-[A-Z]{2}-\d+)\/([a-f0-9]{32,})$/.exec(h);if(mm){if(API){await modifica(mm[1],mm[2])}else{app.innerHTML='<div class="wrap"><p class="warn" style="margin:40px 0">Modifica disponibile solo con il servizio online.</p></div>'}window.scrollTo(0,0);return}
  if(API&&h!=='admin'){LOADED=false;loading();try{await pubLoad()}catch(e){app.innerHTML=`<div class="wrap"><p class="warn" style="margin:40px 0">Il servizio di prenotazione non è raggiungibile in questo momento. Riprova tra qualche minuto.</p></div>`;return}if(location.hash.slice(1)!==h)return}
  if(h==='admin'){st=null;admin()}else if(S[h]&&S[h].off){st=null;offPage(h)}else if(S[h])service(h);else{st=null;home()}window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
