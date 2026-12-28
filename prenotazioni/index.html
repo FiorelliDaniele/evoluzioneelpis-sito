@@ -249,13 +249,13 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 {
 const S={
- messe:{t:"Sante Messe",sub:"Prenotazione <b>Santa Messa</b> per gruppi",icon:"i-candle",cap:120,max:120,price:0,
-  bullets:["Per gruppi di pellegrini e parrocchie","Possibilità di celebrare con il proprio sacerdote","Gruppi fino a 120 persone"],
+ messe:{t:"Sante Messe",sub:"Prenotazione <b>Santa Messa</b> per gruppi",icon:"i-candle",cap:160,max:160,price:0,
+  bullets:["Per gruppi di pellegrini e parrocchie","Possibilità di celebrare con il proprio sacerdote","Gruppi fino a 160 persone"],
   desc:"Partecipa o celebra una Santa Messa nel Santuario dove Francesco si spogliò di tutto davanti al Vescovo e dove riposa San Carlo Acutis.",
   days:[0,1,2,3,4,5,6],slots:{fer:["07:30","09:00","11:00","17:00","18:00"],fest:["08:00","10:00","11:30","18:00"]},
   info:"La prenotazione garantisce i posti al gruppo. I sacerdoti che desiderano concelebrare o presiedere devono presentare il celebret in sacrestia.",
   rules:"Presentarsi 10 minuti prima. La celebrazione dura al massimo 40 minuti. Durante la celebrazione è vietato scattare foto.",
-  warn:"Ogni celebrazione può accogliere al massimo 120 persone prenotate.",
+  warn:"Ogni celebrazione può accogliere al massimo 160 persone prenotate.",
   extra:'<label class="l" for="x1">Celebrante</label><select id="x1"><option>Sacerdote del Santuario</option><option>Sacerdote che accompagna il gruppo</option></select>',
   mailRules:["La celebrazione ha una durata massima di 40 minuti.","Vi chiediamo di presentarvi in Santuario 10 minuti prima dell'orario prenotato.","Dopo la celebrazione vi preghiamo di conservare un clima di silenzio e raccoglimento."],
   third:"Lingua della celebrazione",thirdOpt:["Italiano","Inglese","Spagnolo","Polacco","Tedesco"]},
@@ -462,7 +462,7 @@ function render(){
  const nav=(next='Avanti')=>`<div class="err" id="err" role="alert"></div><div class="nav"><button class="pill ghost" id="prev" ${st.step===0?'disabled':''}>Indietro</button><button class="pill" id="next">${next}</button></div>`;
  if(st.step===0){
   const opts=Array.from({length:s.max-(s.min||1)+1},(_,i)=>i+(s.min||1));
-  b.innerHTML=`<div class="box"><h4>Partecipanti</h4><p>La prenotazione è <b>obbligatoria per i gruppi</b>${st.svc==='catechesi'?'':' e consigliata per i singoli'}. ${s.desc}</p>
+  b.innerHTML=`<div class="box"><h4>Partecipanti</h4><p>La prenotazione è <b>${st.svc==='messe'?'obbligatoria per gruppi composti da almeno 10 persone e per i privati':'obbligatoria per i gruppi'}</b>${st.svc==='messe'||st.svc==='catechesi'?'':' e consigliata per i singoli'}. ${s.desc}</p>
   ${s.warn?`<div class="warn"><b>Attenzione!</b>${s.warn}</div>`:''}
   ${s.price?`<h4>Biglietti</h4><div class="f"><div><label class="l" for="tI">Intero (${eur(s.price)})</label><input type="number" id="tI" min="0" max="${s.max}" value="${st.tickets.intero}"></div><div><label class="l" for="tR">Ridotto (${eur(s.price*.6)})</label><input type="number" id="tR" min="0" max="${s.max}" value="${st.tickets.ridotto}"></div></div><p class="legend" id="tot"></p>`
   :`<label class="l" for="nP">Seleziona numero di persone</label><select id="nP" style="max-width:220px"><option value="">Seleziona</option>${opts.map(o=>`<option ${+st.n===o?'selected':''}>${o}</option>`).join('')}</select>`}</div>${nav()}`;
