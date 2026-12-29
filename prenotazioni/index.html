@@ -33,6 +33,7 @@ button,input,select,textarea{font:inherit;font-size:16px}
 .lg{display:flex;align-items:center;gap:14px;padding:5px 0}.sant{display:block;line-height:0;flex:none;border-radius:6px;padding:2px}.sant img{display:block}.sant:hover,.sant:focus-visible{background:rgba(255,255,255,.14)}
 .brand small{display:block;font-family:"Source Sans 3",sans-serif;font-size:13px;opacity:.8}
 .top nav{display:flex;gap:4px;flex-wrap:wrap}
+.top nav a.lng{border:1px solid rgba(255,255,255,.55);font-weight:700}
 .top nav a{color:#fff;text-decoration:none;padding:8px 10px;border-radius:6px;font-size:15px}
 .top nav a:hover,.top nav a:focus-visible{background:rgba(255,255,255,.14)}
 .hero{position:relative;background:var(--stone);overflow:hidden}
@@ -239,7 +240,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 
 <header class="top"><div class="wrap">
   <div class="lg"><a class="sant" href="https://www.assisisantuariospogliazione.it/" target="_blank" rel="noopener" title="Sito del Santuario della Spogliazione (si apre in una nuova scheda)" aria-label="Sito del Santuario della Spogliazione (si apre in una nuova scheda)"><img src="logo-santuario.png" width="40" height="50" alt=""></a><a class="brand" href="#home"><svg width="30" height="30" aria-hidden="true"><use href="#i-church"/></svg><span>Santuario della Spogliazione<small>Assisi · Prenotazioni</small></span></a></div>
-  <nav aria-label="Servizi"><a href="#messe">Messe</a><a href="#catechesi">Catechesi</a><a href="#porta">Porta Antico Episcopio</a><a href="#museo">Museo della Memoria</a><a href="#admin" class="adm">Area amministratore</a></nav>
+  <nav aria-label="Servizi"><a href="#messe">Messe</a><a href="#catechesi">Catechesi</a><a href="#porta">Porta Antico Episcopio</a><a href="#museo">Museo della Memoria</a><a href="#admin" class="adm">Area amministratore</a><a href="en.html" class="lng" id="lngSw" hreflang="en" lang="en">English</a></nav>
 </div></header>
 
 <main id="app"></main>
@@ -355,11 +356,13 @@ const MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","ag
 const app=document.getElementById('app');
 const dlg=document.getElementById('dlg'),slotsEl=document.getElementById('slots');
 const LS='ssp-demo-v3';
+const LANG='it',LOC=LANG==='en'?'en-GB':'it-IT';
+const TL=s=>s;/* etichette dei valori salvati (nella versione inglese diventa una traduzione) */
 const API='https://script.google.com/macros/s/AKfycbyWy_RIb6D8UZ3hxSqHBTPTg3VzMpjUU5F5TWunvitt2LCXW8tVadhaur4svKYyeHVSFg/exec';/* URL dell'app web Google Apps Script (termina con /exec). Vuoto = modalità dimostrativa nel browser */
 let SESS=null;try{SESS=JSON.parse(sessionStorage.getItem('ssp-sess')||'null')}catch(e){}
 let LOADED=false,SNAP=null;
 function saveSess(){try{SESS?sessionStorage.setItem('ssp-sess',JSON.stringify(SESS)):sessionStorage.removeItem('ssp-sess')}catch(e){}}
-async function api(action,data){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:SESS&&SESS.token,...data})});const j=await r.json();if(!j.ok){const e=new Error(j.error||'Errore del server');e.full=j.full;throw e}return j}
+async function api(action,data){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:SESS&&SESS.token,lang:LANG,...data})});const j=await r.json();if(!j.ok){const e=new Error(TL(j.error||'Errore del server'));e.full=j.full;throw e}return j}
 function toast(m,bad){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99;padding:12px 18px;border-radius:10px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw';document.body.appendChild(t)}t.style.background=bad?'#8a1f24':'#2d6a3e';t.style.color='#fff';t.textContent=m;t.hidden=false;clearTimeout(window._tt);window._tt=setTimeout(()=>t.hidden=true,bad?7000:3000)}
 function loading(m){app.innerHTML=`<div class="wrap"><p style="padding:60px 0;text-align:center;color:var(--soft)">${m||'Caricamento…'}</p></div>`}
 const snapOf=()=>({b:Object.fromEntries(DB.bookings.map(b=>[b.id,JSON.stringify([b.stato,b.celebret&&[b.celebret.stato,b.celebret.req,b.celebret.note]])])),bl:Object.fromEntries(DB.blocks.map(x=>[x.id,JSON.stringify(x)])),u:Object.fromEntries(DB.users.map(x=>[x.u,JSON.stringify([x.ruolo,x.attivo,x.nome])])),m:new Set(DB.mail.map(m=>m.id))});
@@ -381,8 +384,8 @@ let st=null;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=new Date();today.setHours(0,0,0,0);
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const fmt=d=>d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const eur=n=>n.toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const fmt=d=>d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const eur=n=>n.toLocaleString(LOC,{style:'currency',currency:'EUR'});
 function seed(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;return h}
 const actBlocks=(svc,k)=>((DB&&DB.blocks)||[]).filter(x=>!x.removed&&x.svc===svc&&x.k===k);
 const closed=(svc,k)=>actBlocks(svc,k).some(x=>x.all);
@@ -483,11 +486,11 @@ function mailHtml(m){const b=DB.bookings.find(x=>x.id===m.bid);if(!b)return'';co
   confermata:`${s.mailTesto?`<p>siamo lieti di confermare la tua prenotazione.</p>${s.mailTesto.map(x=>`<p>${esc(x)}</p>`).join('')}`:`<p>siamo lieti di confermare la tua prenotazione. Presenta questo codice all'ingresso.</p>`}${s.mailAvviso?`<p class="hl"><b>${s.mailAvviso}</b></p>`:''}${s.mailRules?`<p><b>Indicazioni per la celebrazione</b></p><ul class="rules">${s.mailRules.map(x=>`<li>${x}</li>`).join('')}</ul>`:s.mailTesto?'':'<p>Ti chiediamo di arrivare 10 minuti prima dell\'orario indicato.</p>'}${b.celebret?`<p>Abbiamo ricevuto il celebret di ${esc((b.data.cel.titolo||'')+' '+b.data.cel.nome+' '+b.data.cel.cognome)}: verrà verificato dalla sacrestia prima della celebrazione.</p>`:''}${b.tok?`<p>Se cambia il numero dei partecipanti puoi aggiornarlo tu, entro il giorno precedente la celebrazione: <a href="#modifica/${esc(b.id)}/${esc(b.tok)}">Modifica il numero dei partecipanti</a></p>`:''}`,
   modificata:`<p>ti confermiamo che il numero dei partecipanti della tua prenotazione è stato aggiornato a <b>${esc(b.n)}</b>.</p>${s.mailAvviso?`<p class="hl"><b>${s.mailAvviso}</b></p>`:''}`,
   annullata:`<p>ti informiamo che la prenotazione indicata qui sotto è stata annullata. Per una nuova data puoi prenotare di nuovo online o contattare la Segreteria.</p>`}[m.tipo];
- return `<div class="mail"><dl class="mh"><dt>Da</dt><dd>Santuario della Spogliazione &lt;reliquiecarloacutis@gmail.com&gt;</dd><dt>A</dt><dd>${esc(m.to)}</dd><dt>Oggetto</dt><dd><b>${esc(m.subj)}</b></dd><dt>Inviata</dt><dd>${new Date(m.at).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'})}</dd></dl>
+ return `<div class="mail"><dl class="mh"><dt>Da</dt><dd>Santuario della Spogliazione &lt;reliquiecarloacutis@gmail.com&gt;</dd><dt>A</dt><dd>${esc(m.to)}</dd><dt>Oggetto</dt><dd><b>${esc(m.subj)}</b></dd><dt>Inviata</dt><dd>${new Date(m.at).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})}</dd></dl>
  <div class="mb"><div class="bar">Santuario della Spogliazione · Assisi</div><div class="c"><p>Gentile ${esc(d.nome)} ${esc(d.cognome)}${d.gruppo?` (${esc(d.gruppo)})`:''},</p>${body}
  <p>Codice: <span class="code2">${esc(b.id)}</span></p><dl class="sum">${summaryOf(b).filter(r=>r[0]!=='Contatti').map(([a,v])=>`<dt>${a}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
  <p>Ti aspettiamo in Piazza del Vescovado, 3 · Assisi. Per modifiche rispondi a questa email o chiama il 075.6971311.</p><p>Pace e bene,<br>la Segreteria del Santuario</p></div></div></div>`}
-function showMail(id){const m=DB.mail.find(x=>x.id===id);if(!m)return;document.getElementById('mdT').textContent='Email · '+MT[m.tipo];document.getElementById('mdB').innerHTML=(m.tipo==='curia'?`<div class="mail"><dl class="mh"><dt>Da</dt><dd>Sacrestia del Santuario della Spogliazione &lt;reliquiecarloacutis@gmail.com&gt;</dd><dt>A</dt><dd>${esc(m.to)}</dd><dt>Oggetto</dt><dd><b>${esc(m.subj)}</b></dd><dt>Inviata</dt><dd>${new Date(m.at).toLocaleString('it-IT',{dateStyle:'medium',timeStyle:'short'})}</dd></dl><div class="c" style="padding:16px 20px;white-space:pre-wrap">${esc(m.text)}</div></div>`:mailHtml(m))+(API?'':'<p class="sim">Simulazione: nessuna email reale è stata inviata.</p>');document.getElementById('mdlg').showModal()}
+function showMail(id){const m=DB.mail.find(x=>x.id===id);if(!m)return;document.getElementById('mdT').textContent='Email · '+MT[m.tipo];document.getElementById('mdB').innerHTML=(m.tipo==='curia'?`<div class="mail"><dl class="mh"><dt>Da</dt><dd>Sacrestia del Santuario della Spogliazione &lt;reliquiecarloacutis@gmail.com&gt;</dd><dt>A</dt><dd>${esc(m.to)}</dd><dt>Oggetto</dt><dd><b>${esc(m.subj)}</b></dd><dt>Inviata</dt><dd>${new Date(m.at).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})}</dd></dl><div class="c" style="padding:16px 20px;white-space:pre-wrap">${esc(m.text)}</div></div>`:mailHtml(m))+(API?'':'<p class="sim">Simulazione: nessuna email reale è stata inviata.</p>');document.getElementById('mdlg').showModal()}
 
 function home(){
  document.title="Prenotazioni Santuario Spogliazione";
@@ -572,7 +575,7 @@ function render(){
   <div><label class="l" for="agR">Referente agenzia <span class="req">*</span></label><input type="text" id="agR" value="${esc(d.ag?.ref||'')}"></div>
   <div><label class="l" for="agT">Telefono agenzia <span class="req">*</span></label><input type="tel" id="agT" value="${esc(d.ag?.tel||'')}"></div>
   <div><label class="l" for="agE">Email agenzia <span class="req">*</span></label><input type="email" id="agE" value="${esc(d.ag?.email||'')}"></div></div>
-  <div><label class="l" for="tipo">${s.third}</label><select id="tipo">${s3.map(o=>`<option ${d.tipo===o?'selected':''}>${o}</option>`).join('')}</select></div>
+  <div><label class="l" for="tipo">${s.third}</label><select id="tipo">${s3.map(o=>`<option value="${esc(o)}" ${d.tipo===o?'selected':''}>${TL(o)}</option>`).join('')}</select></div>
   <div><label class="l" for="dis">Numero disabili</label><input type="number" id="dis" min="0" value="${esc(d.dis||0)}"></div>
   ${s.extra?`<div class="full">${s.extra}</div>`:''}
   ${st.svc==='messe'?celebForm(d.cel||{}):''}
@@ -588,7 +591,7 @@ function render(){
  if(st.step===3){
   const t=total();
   b.innerHTML=`<div class="box"><h4>Modalità di pagamento</h4><div class="price"><b>${t?'Prezzo':'Contributo'}:</b> ${t?eur(t):'offerta libera'}</div>
-  ${t&&s.payLoco?`<label class="radio"><input type="radio" name="pay" value="${s.payLoco}" checked>${s.payLoco}</label>`:t?`<label class="radio"><input type="radio" name="pay" value="Pagamento anticipato con carta di credito" ${st.pay.startsWith('Pag')?'checked':''}>Pagamento anticipato (carta di credito)</label><label class="radio"><input type="radio" name="pay" value="Pagamento in loco presso la segreteria" ${st.pay.includes('loco')?'checked':''}>Pagamento in loco presso la segreteria</label>`
+  ${t&&s.payLoco?`<label class="radio"><input type="radio" name="pay" value="${s.payLoco}" checked>${TL(s.payLoco)}</label>`:t?`<label class="radio"><input type="radio" name="pay" value="Pagamento anticipato con carta di credito" ${st.pay.startsWith('Pag')?'checked':''}>Pagamento anticipato (carta di credito)</label><label class="radio"><input type="radio" name="pay" value="Pagamento in loco presso la segreteria" ${st.pay.includes('loco')?'checked':''}>Pagamento in loco presso la segreteria</label>`
   :`<label class="radio"><input type="radio" name="pay" value="Offerta libera in loco" ${st.pay.includes('loco')?'checked':''}>Offerta libera in loco</label><label class="radio"><input type="radio" name="pay" value="Offerta online con carta" ${st.pay.includes('online')?'checked':''}>Offerta online (carta di credito)</label>`}
   ${s.payLoco?'':'<p class="legend">Il pagamento online verrà collegato al circuito del Santuario nella versione definitiva.</p>'}</div>${nav()}`;
  }
@@ -608,7 +611,7 @@ function render(){
 }
 function total(){const s=S[st.svc];return s.unico?(+st.n||0)*s.price:s.price?st.tickets.intero*s.price+st.tickets.ridotto*s.price*.6:0}
 function summary(){return summaryOf({svc:st.svc,date:st.date?key(st.date):'',time:st.time,n:st.n,data:st.data,pay:st.pay,importo:total()})}
-function summaryOf(b){const s=S[b.svc],d=b.data;const r=[["Servizio",s.t],["Data",b.date?fmt(pd(b.date)):''],["Orario",b.time||''],["Persone",String(b.n)],["Referente",`${d.nome||''} ${d.cognome||''}`],["Gruppo",d.gruppo||'—'],[s.third,d.tipo||'']];if(d.x1)r.push([b.svc==='messe'?'Celebrante':b.svc==='museo'?'Lingua':'Tema',d.cel?`${d.cel.titolo||''} ${d.cel.nome} ${d.cel.cognome} (${d.cel.diocesi})`:d.x1]);if(b.celebret||(b.svc===st?.svc&&st?.celebret&&d.cel))r.push(['Celebret',(b.celebret||st.celebret).name]);if(d.prov||d.cap||d.naz)r.push(["Provenienza",[d.citta,d.prov?'('+d.prov+')':'',d.cap,d.naz].filter(Boolean).join(' ')]);if(d.ag)r.push(["Agenzia",`${d.ag.nome} · ${d.ag.ref} · ${d.ag.tel} · ${d.ag.email}`]);r.push(["Contatti",`${d.email||''} · +39 ${d.cell||''}`],["Pagamento",`${b.pay}${b.importo?' · '+eur(b.importo):''}`]);return r}
+function summaryOf(b){const s=S[b.svc],d=b.data;const r=[["Servizio",s.t],["Data",b.date?fmt(pd(b.date)):''],["Orario",b.time||''],["Persone",String(b.n)],["Referente",`${d.nome||''} ${d.cognome||''}`],["Gruppo",d.gruppo||'—'],[s.third,TL(d.tipo||'')]];if(d.x1)r.push([b.svc==='messe'?'Celebrante':b.svc==='museo'?'Lingua':'Tema',d.cel?`${d.cel.titolo||''} ${d.cel.nome} ${d.cel.cognome} (${d.cel.diocesi})`:TL(d.x1)]);if(b.celebret||(b.svc===st?.svc&&st?.celebret&&d.cel))r.push(['Celebret',(b.celebret||st.celebret).name]);if(d.prov||d.cap||d.naz)r.push(["Provenienza",[d.citta,d.prov?'('+d.prov+')':'',d.cap,d.naz].filter(Boolean).join(' ')]);if(d.ag)r.push(["Agenzia",`${d.ag.nome} · ${d.ag.ref} · ${d.ag.tel} · ${d.ag.email}`]);r.push(["Contatti",`${d.email||''} · +39 ${d.cell||''}`],["Pagamento",`${TL(b.pay)}${b.importo?' · '+eur(b.importo):''}`]);return r}
 function save(){if(st.step===2){const g=id=>document.getElementById(id);st.data={nome:g('nome').value.trim(),cognome:g('cognome').value.trim(),gruppo:g('gruppo').value.trim(),email:g('email').value.trim(),cell:g('cell').value.trim(),citta:g('citta').value.trim(),prov:g('prov').value.trim(),cap:g('cap').value.trim(),naz:g('naz').value.trim(),ag:g('ag').checked?{nome:g('agN').value.trim(),ref:g('agR').value.trim(),tel:g('agT').value.trim(),email:g('agE').value.trim()}:null,tipo:g('tipo').value,dis:g('dis').value,note:g('note').value.trim(),x1:g('x1')?g('x1').value:''};if(g('cN')&&st.data.x1.startsWith('Sacerdote che'))st.data.cel={nome:g('cN').value.trim(),cognome:g('cC').value.trim(),titolo:g('cT').value,diocesi:g('cD').value.trim(),email:g('cE').value.trim(),tel:g('cP').value.trim(),scad:g('cX').value,curia:g('cM').value.trim()}}
  if(st.step===3){const p=document.querySelector('input[name=pay]:checked');st.pay=p?p.value:''}
  if(st.step===4)['p1','p2','p3'].forEach(i=>st.priv[i]=document.getElementById(i).checked)}
@@ -627,7 +630,7 @@ async function bookRemote(err){const bt=document.getElementById('next');if(bt.di
  catch(e){bt.disabled=false;bt.textContent=old;err(e.message||'Errore di connessione: riprova.');if(e.full)pubLoad().catch(()=>{})}}
 function scrollTop(){document.querySelector('.main')?.scrollIntoView({block:'start',behavior:'smooth'})}
 function openSlots(d){
- document.getElementById('dlgT').textContent='Seleziona orario · '+d.toLocaleDateString('it-IT');
+ document.getElementById('dlgT').textContent='Seleziona orario · '+d.toLocaleDateString(LOC);
  slotsEl.innerHTML=pubSlots(st.svc,d).map(t=>{const p=posti(st.svc,d,t);return `<button class="slot" data-t="${t}" ${p<st.n?'disabled':''}><b>${t}</b><small>${p?`(${p} posti)`:'completo'}</small>${salaOcc(st.svc,key(d)+t)?`<small class="sala">${SALA_TXT}</small>`:''}</button>`}).join('')+(pubSlots(st.svc,d).some(t=>salaOcc(st.svc,key(d)+t))?`<p class="warn" style="grid-column:1/-1;margin:6px 0 0"><b>Attenzione</b>In alcuni orari la Sala della Spogliazione è occupata: possono essere accolti al massimo ${S[st.svc].sala} partecipanti${st.n>S[st.svc].sala?', quindi per il tuo gruppo quegli orari non sono disponibili':''}.</p>`:'');
  slotsEl.querySelectorAll('.slot:not(:disabled)').forEach(x=>x.onclick=()=>{st.date=d;st.time=x.dataset.t;dlg.close();render()});
  dlg.showModal();
@@ -755,16 +758,18 @@ async function modifica(id,tok){st=null;document.title='Modifica partecipanti ·
  app.innerHTML=`<div class="wrap" style="padding:32px 0 60px;max-width:640px"><h1>Modifica numero dei partecipanti</h1>
  <div class="box"><dl class="sum"><dt>Codice</dt><dd>${esc(b.id)}</dd><dt>Servizio</dt><dd>${esc(s.t)}</dd><dt>Data</dt><dd>${fmt(pd(b.date))}</dd><dt>Orario</dt><dd>${esc(b.time)}</dd><dt>Referente</dt><dd>${esc(b.nome+' '+b.cognome)}</dd>${b.gruppo?`<dt>Gruppo</dt><dd>${esc(b.gruppo)}</dd>`:''}<dt>Partecipanti attuali</dt><dd><b id="curN">${esc(b.n)}</b></dd></dl>
  ${e.ok?`<label class="l" for="newN" style="margin-top:16px">Nuovo numero di partecipanti (da ${e.min} a ${e.max})</label><select id="newN" style="max-width:220px">${opts.map(o=>`<option ${o==b.n?'selected':''}>${o}</option>`).join('')}</select>
- <p class="err" id="err" role="alert"></p><button class="pill" id="saveN" style="margin-top:12px">Salva la modifica</button>`:`<p class="warn">${esc(e.motivo||'Modifica non disponibile.')}</p>`}
+ <p class="err" id="err" role="alert"></p><button class="pill" id="saveN" style="margin-top:12px">Salva la modifica</button>`:`<p class="warn">${esc(TL(e.motivo||'Modifica non disponibile.'))}</p>`}
  ${s.mailAvviso?`<p class="hl" style="margin-top:18px"><b>${s.mailAvviso}</b></p>`:''}</div><p style="margin-top:16px"><a href="#home">← Torna ai servizi</a></p></div>`;
  const bt=document.getElementById('saveN');if(bt)bt.onclick=async()=>{const er=document.getElementById('err');er.textContent='';bt.disabled=true;bt.textContent='Salvataggio…';
   try{const x=await api('changeN',{id,tok,n:+document.getElementById('newN').value});document.getElementById('curN').textContent=x.booking.n;bt.textContent='Salvato';er.style.color='inherit';er.textContent=x.invariato?'Il numero era già questo: nessuna modifica.':'Fatto! Ti abbiamo inviato un\'email di conferma con il nuovo numero.';setTimeout(()=>{bt.disabled=false;bt.textContent='Salva la modifica'},1500)}
   catch(e2){bt.disabled=false;bt.textContent='Salva la modifica';er.textContent=e2.message}}}
 async function route(){const h=location.hash.slice(1);
+ if(h==='admin'&&LANG!=='it'){location.replace('index.html#admin');return}
  const mm=/^modifica\/(SP-[A-Z]{2}-\d+)\/([a-f0-9]{32,})$/.exec(h);if(mm){if(API){await modifica(mm[1],mm[2])}else{app.innerHTML='<div class="wrap"><p class="warn" style="margin:40px 0">Modifica disponibile solo con il servizio online.</p></div>'}window.scrollTo(0,0);return}
  if(API&&h!=='admin'){LOADED=false;loading();try{await pubLoad()}catch(e){app.innerHTML=`<div class="wrap"><p class="warn" style="margin:40px 0">Il servizio di prenotazione non è raggiungibile in questo momento. Riprova tra qualche minuto.</p></div>`;return}if(location.hash.slice(1)!==h)return}
  if(h==='admin'){st=null;admin()}else if(h==='scuole'){st=null;S.museo.off?offPage('museo'):scuole()}else if(S[h]&&S[h].off){st=null;offPage(h)}else if(S[h])service(h);else{st=null;home()}window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
+document.getElementById('lngSw').onclick=e=>{e.preventDefault();location.href=e.currentTarget.getAttribute('href')+(location.hash==='#admin'?'':location.hash)};
 if(API)document.getElementById("protoNote")?.remove();
 route();
 }

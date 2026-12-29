@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookings · Shrine of the Renunciation, Assisi</title>
+<meta name="claude:search" content="Programma di prenotazione online per un santuario: Messe, Catechesi, visite guidate a una porta storica e a un museo. Procedura guidata con calendario, orari, dati personali e riepilogo. Stile pietra rosa e bruno francescano.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  sobria e accogliente, un luogo di preghiera che prenota con ordine
+   IDEA   il biglietto/tessera del pellegrino, con la pietra rosa del Subasio e il saio francescano
+   PICTURE fascia illustrata con la facciata di Santa Maria Maggiore e il Vescovado al tramonto su Assisi
+   COLOUR  pietra rosa #f2dcd3, saio bruno #4a2f24 per card e pulsanti, azzurro mariano #2f6690 come accento
+   TYPE    Marcellus (lettering lapidario) + Source Sans 3
+   LAYOUT  home: fascia + 4 card in griglia 2x2; servizio: sidebar a sinistra, wizard a destra; sotto 760px una colonna */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1b1513);--ink:light-dark(#2b1d17,#f3e7e1);--soft:light-dark(#6d5a52,#c4b1a8);
+--stone:light-dark(#f2dcd3,#3a2a25);--stone2:light-dark(#e6c4b7,#4b362f);--panel:light-dark(#f7efeb,#261d1a);
+--saio:light-dark(#4a2f24,#7a5141);--saioInk:#fff;--sky:light-dark(#2f6690,#7fb2da);--line:light-dark(#e4d6cf,#3d302b);
+--warnBg:light-dark(#f9dede,#4a2224);--warnInk:light-dark(#8a1f24,#ffc9c9);--infoBg:light-dark(#dcebf5,#1d3344);--ok:light-dark(#2d6a3e,#8fd3a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
+a{color:var(--sky)}
+button,input,select,textarea{font:inherit;font-size:16px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{background:var(--saio);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:Marcellus,serif;font-size:19px;line-height:1.1}
+.lg{display:flex;align-items:center;gap:14px;padding:5px 0}.sant{display:block;line-height:0;flex:none;border-radius:6px;padding:2px}.sant img{display:block}.sant:hover,.sant:focus-visible{background:rgba(255,255,255,.14)}
+.brand small{display:block;font-family:"Source Sans 3",sans-serif;font-size:13px;opacity:.8}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}
+.top nav a.lng{border:1px solid rgba(255,255,255,.55);font-weight:700}
+.top nav a{color:#fff;text-decoration:none;padding:8px 10px;border-radius:6px;font-size:15px}
+.top nav a:hover,.top nav a:focus-visible{background:rgba(255,255,255,.14)}
+.hero{position:relative;background:var(--stone);overflow:hidden}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;padding-top:clamp(36px,6vw,72px);padding-bottom:clamp(36px,6vw,72px)}
+.hero h1{font-size:clamp(34px,5vw,52px);max-width:13em}
+.hero p{max-width:34em;margin:12px 0 0;font-size:17px}
+.hero .txt{background:color-mix(in srgb,var(--stone) 82%,transparent);display:inline-block;padding:18px 22px 18px 0;border-radius:0 12px 12px 0}
+.intro{padding:32px 0 8px;max-width:760px}
+.intro p{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:16px 0 48px}
+.card{background:var(--saio);color:var(--saioInk);border-radius:12px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px;text-decoration:none;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}
+.card.off{opacity:.55}
+.card:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.card svg{width:34px;height:34px}
+.card h3{font-size:24px;color:#fff}
+.card ul{margin:0;padding-left:18px;font-size:15px;opacity:.92}
+.card .go{margin-top:auto;font-weight:700;display:flex;align-items:center;gap:8px;padding-top:8px}
+.note{font-size:13px;color:var(--soft);padding:0 0 28px}
+.svc{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;padding:28px 0 56px;align-items:start}
+.pill{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:var(--saio);color:#fff;padding:10px 22px;min-height:44px;font-weight:700;cursor:pointer;text-decoration:none}
+.pill:hover{filter:brightness(1.12)}.pill:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.pill[disabled]{background:#b9aca6;cursor:not-allowed;filter:none}
+.pill.ghost{background:#b9aca6}
+.side{display:flex;flex-direction:column;gap:18px}
+.acc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.acc details+details{border-top:1px solid var(--line)}
+.acc summary{padding:12px 16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.acc summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-4px;transition:transform .2s}
+.acc details[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.acc .in{padding:0 16px 14px;font-size:15px;color:var(--soft)}
+.acc .in p{margin:0 0 8px}
+.contact{background:var(--panel);border-radius:12px;padding:16px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;font-size:15px}
+.contact svg{width:26px;height:26px;fill:var(--saio);margin-top:2px}
+.contact b{display:block}
+.contact span{overflow-wrap:anywhere}
+.head{text-align:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
+.head h2{font-size:clamp(26px,3.4vw,34px)}
+.head p{margin:4px 0 0;color:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;padding:0;margin:0 0 18px;counter-reset:s}
+.steps li{position:relative;text-align:center;font-size:13px;color:var(--soft);line-height:1.2}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:28px;height:28px;margin:0 auto 6px;border-radius:50%;background:var(--line);color:var(--soft);font-weight:700;position:relative;z-index:1}
+.steps li::after{content:"";position:absolute;top:14px;left:calc(-50% + 16px);right:calc(50% + 16px);height:2px;background:var(--line)}
+.steps li:first-child::after{display:none}
+.steps li.on{color:var(--ink);font-weight:700}.steps li.on::before{background:var(--saio);color:#fff}
+.steps li.done::before{background:var(--stone2);color:var(--ink)}.steps li.done::after,.steps li.on::after{background:var(--stone2)}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.box h4{margin:0 0 10px;font-size:17px}
+.warn{background:var(--warnBg);color:var(--warnInk);border-radius:10px;padding:14px 16px;margin:14px 0}
+.warn b{display:block;margin-bottom:4px}
+.hl{display:block;background:var(--warnBg);color:var(--warnInk);border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.price{background:var(--infoBg);border-radius:10px;padding:12px 16px;margin:10px 0 14px;font-size:17px}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px}
+.f .full{grid-column:1/-1}
+label.l{display:block;font-size:15px;margin-bottom:5px}
+.req{color:var(--warnInk)}
+input[type=text],input[type=email],input[type=tel],input[type=number],select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--sky);outline-offset:1px}
+.tel{display:flex}.tel span{display:flex;align-items:center;padding:0 10px;border:1px solid var(--line);border-right:0;border-radius:8px 0 0 8px;background:var(--panel);white-space:nowrap}
+.tel input{border-radius:0 8px 8px 0}
+.err{color:var(--warnInk);font-size:14px;margin-top:10px;min-height:1em}
+.radio{display:flex;align-items:center;gap:10px;min-height:40px;cursor:pointer}
+.radio input,.chk input{width:20px;height:20px;accent-color:var(--saio);flex:none}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer;font-size:15px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+.cal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
+.cal-h b{text-transform:capitalize}
+.cal-h button{border:1px solid var(--saio);background:var(--bg);color:var(--ink);border-radius:999px;min-height:40px;padding:4px 14px;cursor:pointer;font-weight:600}
+.cal-h button[disabled]{opacity:.35;cursor:not-allowed}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cal div{text-align:center;padding:8px 0;font-weight:700;background:var(--panel);font-size:14px}
+.cal button{aspect-ratio:1/1;max-height:62px;border:0;border-top:1px solid var(--line);background:var(--bg);color:var(--soft);font-size:15px;display:grid;place-items:center;padding:0}
+.cal button:disabled{background:var(--panel);opacity:.55}
+.cal button.av{color:var(--ink);cursor:pointer;font-weight:700}
+.cal button.av span{display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--saio);border-radius:50%}
+.cal button.av:hover span,.cal button.sel span{background:var(--saio);color:#fff}
+.cal button:focus-visible{outline:2px solid var(--sky);outline-offset:-2px}
+.legend{font-size:14px;color:var(--soft);margin-top:10px}
+.chosen{margin-top:12px;padding:10px 14px;border-radius:8px;background:var(--stone);font-weight:600}
+dialog{border:0;border-radius:14px;padding:0;width:min(520px,calc(100vw - 32px));max-height:min(80vh,720px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(30,20,16,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+.dh h3{font-size:21px}
+.dh .x{border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:var(--ink);width:44px;height:44px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;padding:16px 18px 20px}
+.slot{border:1px solid var(--saio);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 4px;cursor:pointer;line-height:1.25}
+.slot small.sala{display:block;color:var(--warnInk);background:var(--warnBg);border-radius:6px;padding:2px 6px;margin-top:4px;font-weight:700}
+.slot b{display:block;font-size:17px}.slot small{font-size:13px;color:var(--soft)}
+.slot:hover,.slot:focus-visible{background:var(--saio);color:#fff}.slot:hover small,.slot:focus-visible small{color:#eee}
+.slot:disabled{opacity:.4;cursor:not-allowed;background:var(--panel);color:var(--soft)}
+.sum{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:6px 0 14px;font-size:15px}
+.sum dt{color:var(--soft)}.sum dd{margin:0;font-weight:600}
+.okbox{text-align:center;padding:28px 20px}
+.okbox .code{font-family:Marcellus,serif;font-size:clamp(28px,5vw,40px);letter-spacing:.06em;margin:10px 0;color:var(--sky)}
+.okbox svg{width:64px;height:64px;fill:none;stroke:var(--ok);stroke-width:2.5}
+footer{background:var(--saio);color:#f3e7e1;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-top:20px;padding-bottom:20px}
+.hidden{display:none!important}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 18px}
+.jump button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer;font-size:14px}
+.jump button:hover{border-color:var(--saio)}
+.seg{display:inline-flex;border:1px solid var(--saio);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--bg);color:var(--ink);padding:8px 16px;min-height:42px;cursor:pointer;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--saio);color:#fff}
+.ch{font-size:20px;margin:18px 0 8px}.ch small{font-family:"Source Sans 3",sans-serif;font-size:14px;color:var(--soft)}
+table.wk{table-layout:fixed;min-width:760px}
+table.wk th:first-child{width:64px}
+table.wk th.td{color:var(--sky)}
+table.wk td{padding:6px 8px;font-size:13px;line-height:1.3;border-left:1px solid var(--line)}
+table.wk td b{display:block;font-size:14px}
+table.wk td small{display:block;color:var(--soft)}
+table.wk td .nt{color:var(--warnInk)}
+td.na{color:var(--soft);text-align:center;background:var(--panel)}
+.t-p0{background:var(--bg)}.t-p1{background:color-mix(in srgb,var(--sky) 14%,var(--bg))}.t-p2{background:color-mix(in srgb,var(--sky) 30%,var(--bg))}.t-p3{background:color-mix(in srgb,var(--sky) 50%,var(--bg))}
+.t-full{background:var(--warnBg)}.t-cl{background:repeating-linear-gradient(45deg,var(--panel) 0 6px,var(--line) 6px 12px)}
+td.dim{opacity:.25}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--soft);margin:-8px 0 6px}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:16px;height:16px;border:1px solid var(--line);border-radius:4px;display:inline-block}
+.mo .mh,.mo .mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.mo .mh span{font-weight:700;font-size:14px;text-align:center;padding:6px 0}
+.md{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:92px;padding:6px;text-align:left;display:flex;flex-direction:column;gap:3px;cursor:pointer;font:inherit}
+.md:hover{border-color:var(--saio)}.md.emp{border:0;cursor:default}.md.past{opacity:.5}.md.td{border:2px solid var(--sky)}
+.md b{font-size:14px}.md small{font-size:12px;color:var(--soft)}
+.ml{display:grid;grid-template-columns:4.6em minmax(0,1fr) max-content;gap:4px;align-items:center;font-size:12px}
+.ml .tr{height:8px;background:var(--panel);border-radius:4px;overflow:hidden;display:flex;border:1px solid var(--line)}
+.ml .tr i{display:block;height:100%;background:var(--sky)}.ml .tr i.blk{background:repeating-linear-gradient(45deg,var(--soft) 0 3px,transparent 3px 6px)}
+@media(max-width:760px){.ml{grid-template-columns:minmax(0,1fr)}.ml span:first-child{font-weight:600}.md{min-height:70px}.mo .mh,.mo .mg{gap:3px}}
+@media(max-width:600px){.ml .nw,.ml span:first-child{display:none}}
+.occ .tr i.blk{background:repeating-linear-gradient(45deg,var(--soft) 0 4px,transparent 4px 8px);opacity:.7}
+.occ .bt{color:var(--warnInk);font-weight:600}
+.occ .bn{font-size:13px;color:var(--soft);margin:-8px 0 0 11em;padding-left:10px}
+.slot.on{background:var(--saio);color:#fff}.slot.on small{color:#eee}
+@media(max-width:860px){.occ .bn{margin-left:8em}}
+.celeb{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--panel);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+.celeb h5{grid-column:1/-1;margin:0;font-size:16px}
+.celeb .full{grid-column:1/-1}
+.celeb input[type=file]{width:100%;min-height:44px;padding:8px;border:1px dashed var(--saio);border-radius:8px;background:var(--bg);color:var(--ink)}
+.fok{font-size:14px;color:var(--ok);margin-top:4px}
+.rules{background:var(--stone);border-radius:10px;padding:10px 16px 10px 32px;margin:0 0 12px}
+.rules li{margin:3px 0}
+.cprev{max-width:100%;border:1px solid var(--line);border-radius:8px;display:block;margin:10px 0}
+.cfr{width:100%;height:60vh;border:1px solid var(--line);border-radius:8px}
+.st.v{background:var(--infoBg);color:var(--sky)}
+@media(max-width:600px){.celeb{grid-template-columns:minmax(0,1fr)}}
+.top nav a.adm{border:1px solid rgba(255,255,255,.45)}
+.mail{border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;background:var(--bg);margin:18px 0}
+.mail .mh{background:var(--panel);padding:12px 16px;font-size:14px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 12px}
+.mail .mh dt{color:var(--soft)}.mail .mh dd{margin:0;overflow-wrap:anywhere}
+.mail .mb{padding:0 0 18px}
+.mail .mb .bar{background:var(--saio);color:#fff;padding:14px 20px;font-family:Marcellus,serif;font-size:20px}
+.mail .mb .c{padding:16px 20px 0}.mail .mb .c p{margin:0 0 10px}
+.mail .mb .code2{font-family:Marcellus,serif;font-size:24px;color:var(--sky)}
+.sim{font-size:13px;color:var(--soft);margin:6px 0 0}
+.adm-h{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;padding:28px 0 16px}
+.adm-h h1{font-size:clamp(30px,4vw,42px)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-bottom:22px}
+.kpi div{background:var(--stone);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-family:Marcellus,serif;font-size:clamp(28px,3.6vw,38px);font-weight:400;line-height:1.1}
+.kpi span{font-size:14px;color:var(--soft)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.filters>div{flex:1 1 150px}
+.filters label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--panel);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.st{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.st.w{background:#fbe7c2;color:#7a4b00}.st.c{background:#d7eedd;color:#1f5a30}.st.x{background:var(--warnBg);color:var(--warnInk)}
+.act{display:flex;gap:6px;flex-wrap:wrap}
+.sb{border:1px solid var(--saio);background:var(--bg);color:var(--ink);border-radius:8px;min-height:36px;padding:4px 10px;cursor:pointer;font-size:14px;font-weight:600}
+.sb:hover{background:var(--saio);color:#fff}.sb.ok{background:var(--saio);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:24px;margin:28px 0 48px}
+.two h2{font-size:26px;margin-bottom:10px}
+.occ{display:grid;gap:12px}
+.occ .r{display:grid;grid-template-columns:11em minmax(0,1fr) max-content;gap:10px;align-items:center;font-size:14px}
+.occ .tr{height:14px;background:var(--panel);border-radius:7px;overflow:hidden;border:1px solid var(--line)}
+.occ .tr i{display:block;height:100%;background:var(--sky)}
+.occ .tr i.full{background:var(--warnInk)}
+.out{display:grid;gap:8px;max-height:520px;overflow:auto}
+.out button{all:unset;cursor:pointer;display:grid;gap:2px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.out button:hover,.out button:focus-visible{border-color:var(--saio);outline:none}
+.out small{color:var(--soft)}
+.empty{padding:24px;text-align:center;color:var(--soft)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.occ .r{grid-template-columns:8em minmax(0,1fr) max-content}}
+@media(max-width:760px){.svc{grid-template-columns:minmax(0,1fr)}.side{order:2}.main{order:1}.back-top{order:0}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.f{grid-template-columns:minmax(0,1fr)}.steps li{font-size:0}.steps li.on{font-size:12px}.hero .txt{padding-right:0;background:none}}
+@media(prefers-reduced-motion:reduce){.card,.acc summary::after{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-church" viewBox="0 0 32 32"><path d="M16 3v6M13 6h6M7 29V16l9-6 9 6v13M4 29h24M13 29v-6a3 3 0 0 1 6 0v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-book" viewBox="0 0 32 32"><path d="M4 7c4-2 8-2 12 1 4-3 8-3 12-1v19c-4-2-8-2-12 1-4-3-8-3-12-1zM16 8v19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-door" viewBox="0 0 32 32"><path d="M6 29V13a10 10 0 0 1 20 0v16M3 29h26M16 3v26M11 18v2M21 18v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-candle" viewBox="0 0 32 32"><path d="M12 13h8v14h-8zM8 29h16M16 4c2 3 3 5 0 7-3-2-2-4 0-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3zm2 2v.5l7 4.5 7-4.5V7zm0 2.9V17h14V9.9l-7 4.5z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></symbol>
+</svg>
+
+<header class="top"><div class="wrap">
+  <div class="lg"><a class="sant" href="https://www.assisisantuariospogliazione.it/" target="_blank" rel="noopener" title="Website of the Shrine of the Renunciation (opens in a new tab)" aria-label="Website of the Shrine of the Renunciation (opens in a new tab)"><img src="logo-santuario.png" width="40" height="50" alt=""></a><a class="brand" href="#home"><svg width="30" height="30" aria-hidden="true"><use href="#i-church"/></svg><span>Santuario della Spogliazione<small>Assisi · Bookings</small></span></a></div>
+  <nav aria-label="Services"><a href="#messe">Holy Masses</a><a href="#catechesi">Catechesis</a><a href="#porta">Gate of the Old Bishop's Palace</a><a href="#museo">Museum of Memory</a><a href="index.html#admin" class="adm" lang="it">Area amministratore</a><a href="index.html" class="lng" id="lngSw" hreflang="it" lang="it">Italiano</a></nav>
+</div></header>
+
+<main id="app"></main>
+
+<footer><div class="wrap"><span>Shrine of the Renunciation (Santuario della Spogliazione) · Piazza del Vescovado, Assisi (PG)</span><span id="protoNote">Prototype: times, places, prices and contacts are placeholders.</span></div></footer>
+
+<dialog id="mdlg" aria-labelledby="mdT"><div class="dh"><h3 id="mdT">Email sent</h3><button class="x" id="mdX" aria-label="Close">×</button></div><div id="mdB" style="padding:0 18px 4px"></div></dialog>
+<dialog id="dlg" aria-labelledby="dlgT"><div class="dh"><h3 id="dlgT">Choose a time</h3><button class="x" id="dlgX" aria-label="Close">×</button></div><div class="slots" id="slots"></div></dialog>
+
+<script>
+{
+const S={
+ messe:{t:"Holy Masses",sub:"Booking a <b>Holy Mass</b> for groups",icon:"i-candle",cap:160,max:160,min:10,price:0,
+  bullets:["For pilgrim groups and parishes","Only with your own celebrant","Groups of up to 160 people"],
+  desc:"Attend or celebrate Holy Mass in the Shrine where Francis stripped himself of everything before the Bishop, and where Saint Carlo Acutis rests.",
+  days:[0,1,2,3,4,5,6],festivi:true,slots:{fer:["09:00","10:00","11:00","12:00","15:00","16:00"],fest:["08:30","17:00"]},
+  info:"The booking guarantees the places for the group. Priests who wish to concelebrate or preside must present their celebret in the sacristy.",
+  rules:'<b class="hl">Holy Masses can only be booked if the group has its own celebrant.</b>Please arrive 10 minutes early. The celebration lasts at most 40 minutes. Taking photos during the celebration is not allowed.',
+  warn:"Each celebration can welcome at most 160 booked people.",
+  extra:'<input type="hidden" id="x1" value="Sacerdote che accompagna il gruppo">',
+  mailRules:["The celebration lasts at most 40 minutes.","Please arrive at the Shrine 10 minutes before the booked time.","After the celebration please keep an atmosphere of silence and recollection.","Changes in the number of participants not notified (by the day before) may compromise your welcome in the church."],
+  mailAvviso:"Please be punctual and keep to the time allowed, so as to avoid overlapping with the following bookings.",
+  third:"Language of the celebration",thirdOpt:["Italiano","Inglese","Spagnolo","Polacco","Tedesco"]},
+ catechesi:{t:"Catechesis",sub:"<b>Catechesis</b> meeting for groups",icon:"i-book",cap:100,max:100,price:0,one:true,sala:60,
+  bullets:["For parishes, schools, confirmation and youth groups","About 30 minutes","One group per time slot, up to 100 people"],
+  desc:"A meeting led by a friar or a catechist on Saint Francis' act of renunciation and on the witness of Saint Carlo Acutis.",
+  days:[0,1,2,3,4,5,6],festivi:true,slots:{fer:["09:00","10:00","11:00","12:00","15:00","16:00"],fest:["15:00","16:00","17:00"]},
+  info:"",
+  rules:"The group must be accompanied by at least one adult leader. No ticket is required: a free-will offering is welcome.",
+  warn:"For groups of more than 100 people please contact the Office on +39 075.6971311.",min:10,
+  extra:'<label class="l" for="x1">Theme of the meeting <span class="req">*</span></label><select id="x1"><option value="">Select</option><option value="La Spogliazione di San Francesco">The Renunciation of Saint Francis</option><option value="San Carlo Acutis, l\'autostrada per il Cielo">Saint Carlo Acutis, the highway to Heaven</option><option value="San Francesco e San Carlo Acutis">Saint Francis and Saint Carlo Acutis</option><option value="Da concordare">To be agreed</option></select>',
+  mailTesto:["The meeting point with the friar or volunteer who will lead the catechesis is in the inner courtyard of the Bishop's Palace (in front of the statues of Saint Carlo and Saint Francis).", "The catechesis will take place in the church or in the rooms next to it, depending on the number of participants and on any celebrations or events at the same time.", "Punctuality is important. Please arrive 10 minutes before the time shown.", "Please show this code at the entrance."],
+  third:"Type of group",thirdOpt:["Parrocchia","Scuola","Cresimandi / Comunioni","Gruppo giovani","Altro"]},
+ porta:{off:"Bookings for the visit to the Gate of the Old Bishop's Palace will open in the coming weeks.",t:"Gate of the Old Bishop's Palace",sub:"Guided visit to the <b>Gate of the Old Bishop's Palace</b>",icon:"i-door",cap:25,max:25,price:3,
+  bullets:["Guided visit of about 30 minutes","Visits every half hour","At most 25 people per visit"],
+  desc:"The site of the old bishop's palace where the Renunciation took place: the gate, the medieval walls and the history of the palace.",
+  days:[2,3,4,5,6,0],slots:{fer:["10:00","10:30","11:00","11:30","12:00","15:00","15:30","16:00","16:30","17:00"],fest:["10:30","11:00","11:30","15:30","16:00","16:30"]},
+  info:"The visit starts from the courtyard of the Bishop's Palace.",
+  rules:"The route includes steps and uneven paving. Please tell us in advance about participants with disabilities.",
+  warn:"Each visit cannot exceed 25 people: larger groups must book several consecutive visits.",
+  extra:'',third:"Language of the visit",thirdOpt:["Italiano","Inglese"]},
+ museo:{off:"Bookings for the Museum of Memory are not open yet.",t:"Museum of Memory",sub:"Guided visit to the <b>Museum of Memory</b> · Assisi 1943–1944",icon:"i-church",cap:30,max:30,price:7,unico:true,anticipo:2,sabFest:true,
+  bullets:["Guided visit · €7 per person","Book at least 2 days in advance","Educational programmes for schools"],
+  desc:"The Museum of Memory tells how, in 1943 and 1944, Bishop Nicolini, Fr Aldo Brunacci, religious and citizens of Assisi hid and saved the Jews. It is set up in the cellars of the Bishop's Palace, exactly where they were hidden.",
+  days:[0,1,2,3,4,5,6],slots:{fer:["09:30","10:30","11:30","14:30","15:30"],fest:["11:00","12:00","14:30","15:30"]},
+  info:"Museum opening hours: Monday to Friday 9.30am–5pm, Saturday and Sunday 11am–5pm. Schools have dedicated educational programmes: <a href=\"#scuole\">see the Schools page</a>.",
+  rules:"The guided visit must be booked at least two days in advance. Price: €7 per person, paid at the Museum on the day of the visit. Eating inside the rooms is not allowed.",
+  warn:"Each visit can welcome at most 30 people. Schools must use the <a href=\"#scuole\">dedicated form</a>.",
+  payLoco:"Pagamento presso il Museo il giorno della visita",
+  extra:'<label class="l" for="x1">Language of the visit <span class="req">*</span></label><select id="x1"><option value="">Select</option><option value="Italiano">Italian</option><option value="Inglese">English</option><option value="Altra lingua (da concordare)">Other language (to be agreed)</option></select>',
+  third:"Type of visitors",thirdOpt:["Privati","Gruppo parrocchiale","Associazione","Agenzia viaggi","Altro"]},
+ scuole:{t:"Museum of Memory · Schools",sub:"Educational programmes for schools",icon:"i-book",cap:9999,max:9999,price:0,anticipo:20,days:[0,1,2,3,4,5,6],slots:{fer:[],fest:[]},third:"Classe",thirdOpt:[],rules:'',desc:''}
+};
+const ATT=[["Why the Shoah? Meaning and history of the extermination","Primary, lower and upper secondary","2 hours",6],
+ ["Diving into Memory – guided visit to the museum","Primary, lower and upper secondary","2 hours",6],
+ ["Don't lose the memory (guided visit + workshop)","Primary, lower and upper secondary","2 hours",6],
+ ["Snakes-and-ladders at the museum (guided visit + game)","Primary, lower and upper secondary","2 hours",7],
+ ["Treasure hunt at the museum (guided visit + game)","Primary, lower and upper secondary","2 hours",7],
+ ["The suitcase of hope (guided visit + workshop)","Primary and lower secondary","2 hours",8],
+ ["On the road to rescue (guided visit)","Primary, lower and upper secondary","2 hours",8],
+ ["The Righteous of the Shoah and the Righteous of today: cultivating memory and protecting rights","Lower and upper secondary","2 hours",6],
+ ["Success, sport and sacrifice: the example of Gino Bartali","Lower and upper secondary","2 hours",6],
+ ["Spirit of Assisi, diversity and welcome yesterday and today","Primary (upper years) and secondary","1 hour 30 minutes",6]];
+const SC_ORARI=d=>{const we=d.getDay()===0||d.getDay()===6||festivo(d),o=[];for(let m=(we?11:9.5)*60;m<=15*60;m+=30)o.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return o};
+const BROCHURE='museo-memoria-progetti-scuole-2026-27.pdf';
+function scuole(){document.title='Museum of Memory · Schools · Bookings';
+ const mn=new Date(today);mn.setDate(mn.getDate()+20);const sc={};
+ app.innerHTML=`<div class="wrap"><div class="svc">
+ <aside class="side"><a class="pill" href="#museo" style="align-self:flex-start">← Back to the Museum</a>
+  <div class="contact"><svg aria-hidden="true"><use href="#i-book"/></svg><div><b>Programmes brochure</b><span><a href="${BROCHURE}" target="_blank" rel="noopener">Projects for schools 2026/2027 (PDF, in Italian)</a></span></div></div>
+  <div class="contact"><svg aria-hidden="true"><use href="#i-phone"/></svg><div><b>Museum availability</b><span>Phone: +39 075.812483</span></div></div>
+  <div class="contact"><svg aria-hidden="true"><use href="#i-pin"/></svg><div><b>Address</b><span>Piazza del Vescovado, 3<br>06081 Assisi (PG) · Italy</span></div></div>
+ </aside>
+ <section class="main"><div class="head"><h2>Museum of Memory · Schools</h2><p>Educational programmes for schools of every level · School year 2026/2027</p></div>
+ <div class="box"><h4>How to book</h4><ol style="margin:0 0 6px;padding-left:20px;line-height:1.6"><li>Call <b>+39 075.812483</b> to check the Museum's availability.</li><li>Fill in the booking form below <b>at least 20 days before</b> the date of the activity.</li><li>You will receive an email summarising your request; the Museum will contact you to confirm.</li></ol>
+ <p class="legend">You can choose more than one activity, to be done in a single visit or in several. Workshops are optional and lead to a final piece of work. <a href="${BROCHURE}" target="_blank" rel="noopener">Download the full brochure describing the programmes (in Italian)</a>.</p></div>
+ <div class="box"><h4>Educational programmes</h4><div class="tw"><table><thead><tr><th>Activity</th><th>For</th><th>Length</th><th class="n">Price</th></tr></thead><tbody>${ATT.map((a,i)=>`<tr><td><b>${i+1}.</b> ${esc(a[0])}</td><td>${a[1]}</td><td class="nw">${a[2]}</td><td class="n nw">${eur(a[3])} per student</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="box"><h4>Booking form</h4><form class="f" id="scf" onsubmit="return false">
+  <div class="full"><label class="l" for="sS">School <span class="req">*</span></label><input type="text" id="sS" maxlength="200" autocomplete="organization"></div>
+  <div><label class="l" for="sL">Town <span class="req">*</span></label><input type="text" id="sL" maxlength="120"></div>
+  <div><label class="l" for="sC">Class <span class="req">*</span></label><input type="text" id="sC" maxlength="60" placeholder="E.g. Year 8 B"></div>
+  <div><label class="l" for="sA">Number of pupils <span class="req">*</span></label><input type="number" id="sA" min="1" max="500"></div>
+  <div><label class="l" for="sN">Number of accompanying adults <span class="req">*</span></label><input type="number" id="sN" min="0" max="100"></div>
+  <div class="full"><label class="l" for="sD">Teacher in charge <span class="req">*</span></label><input type="text" id="sD" maxlength="120" placeholder="First name and surname" autocomplete="name"></div>
+  <div><label class="l" for="sT">Mobile phone <span class="req">*</span></label><input type="tel" id="sT" maxlength="30" autocomplete="tel"></div>
+  <div><label class="l" for="sE">E-mail <span class="req">*</span></label><input type="email" id="sE" maxlength="120" autocomplete="email"></div>
+  <div><label class="l" for="sG">Date of the activity <span class="req">*</span></label><input type="date" id="sG" min="${key(mn)}"></div>
+  <div><label class="l" for="sO">Time <span class="req">*</span></label><select id="sO"><option value="">Choose the date first</option></select></div>
+  <div class="full"><span class="l">Activities you are interested in <span class="req">*</span></span>${ATT.map((a,i)=>`<label class="chk"><input type="checkbox" name="att" value="${i+1}"><span>${i+1}. ${esc(a[0])}</span></label>`).join('')}</div>
+  <div class="full"><label class="l" for="sX">Notes</label><textarea id="sX" rows="3" maxlength="1000"></textarea></div>
+  <div class="full"><label class="chk"><input type="checkbox" id="sV"><span>We have already checked the Museum's availability by calling +39 075.812483. <span class="req">*</span></span></label>
+  <label class="chk"><input type="checkbox" id="sF"><span>I am the teacher in charge and I am sending this form on behalf of the school, in place of signature and stamp. <span class="req">*</span></span></label>
+  <label class="chk"><input type="checkbox" id="sP"><span>I have read the privacy notice (EU Regulation 2016/679) and I consent to the processing of my data to manage the booking. <span class="req">*</span></span></label></div>
+ </form><div class="err" id="sErr" role="alert"></div><div class="nav"><span></span><button class="pill" id="sGo">Send the booking form</button></div></div>
+ </section></div></div>`;
+ const g=id=>document.getElementById(id);
+ g('sG').onchange=()=>{const v=g('sG').value;g('sO').innerHTML=v?'<option value="">Select</option>'+SC_ORARI(pd(v)).map(o=>`<option>${o}</option>`).join(''):'<option value="">Choose the date first</option>'};
+ g('sGo').onclick=async()=>{const E=m=>g('sErr').textContent=m,v=id=>g(id).value.trim(),att=[...document.querySelectorAll('input[name=att]:checked')].map(x=>+x.value);
+  const d={scuola:v('sS'),localita:v('sL'),classe:v('sC'),alunni:+v('sA'),accomp:v('sN')===''?NaN:+v('sN'),docente:v('sD'),cell:v('sT'),email:v('sE'),att,note:v('sX')},dt=v('sG'),tm=v('sO');
+  if(!d.scuola||!d.localita||!d.classe||!d.docente||!d.cell||!d.email)return E('Please fill in all the required fields marked with *.');
+  if(!(d.alunni>0))return E('Please enter the number of pupils.');if(!(d.accomp>=0))return E('Please enter the number of accompanying adults.');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))return E('Please check the email address.');
+  if(!dt)return E('Please enter the date of the activity.');if(dt<key(mn))return E('The form must be sent at least 20 days before the activity: please choose a date from '+fmt(mn)+'.');if(!tm)return E('Please choose the time.');
+  if(!att.length)return E('Please choose at least one activity.');
+  if(!g('sV').checked)return E('Before sending the form please check availability by calling +39 075.812483.');if(!g('sF').checked||!g('sP').checked)return E('To send the form you must tick the required confirmations.');
+  E('');const bt=g('sGo');bt.disabled=true;bt.textContent='Sending…';
+  try{const r=API?await api('scuola',{richiesta:{date:dt,time:tm,data:d}}):{booking:{id:'SP-SC-'+(10000+Math.floor(Math.random()*89999))}};
+   document.querySelector('.main').innerHTML=`<div class="box okbox"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M20 33l8 8 16-17"/></svg><h3 style="font-size:28px">Request sent</h3><p>Request code</p><p class="code">${esc(r.booking.id)}</p><p>We have sent the summary to <b>${esc(d.email)}</b>. The Museum of Memory will contact you to confirm the booking.</p><p><a href="#museo">← Back to the Museum</a></p></div>`;scrollTop()}
+  catch(e){bt.disabled=false;bt.textContent='Send the booking form';E(e.message||'Connection error: please try again.')}}}
+const ORDER=["messe","catechesi","porta","museo"];
+const STEPS=["Participants","Date and time","Personal details","Payment","Privacy"];
+const MESI=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const app=document.getElementById('app');
+const dlg=document.getElementById('dlg'),slotsEl=document.getElementById('slots');
+const LS='ssp-demo-v3';
+const LANG='en',LOC=LANG==='en'?'en-GB':'it-IT';
+const TLD={"Italiano": "Italian", "Inglese": "English", "Spagnolo": "Spanish", "Polacco": "Polish", "Tedesco": "German", "Parrocchia": "Parish", "Scuola": "School", "Cresimandi / Comunioni": "Confirmation / First Communion group", "Gruppo giovani": "Youth group", "Altro": "Other", "Privati": "Private visitors", "Gruppo parrocchiale": "Parish group", "Associazione": "Association", "Agenzia viaggi": "Travel agency", "Altra lingua (da concordare)": "Other language (to be agreed)", "La Spogliazione di San Francesco": "The Renunciation of Saint Francis", "San Carlo Acutis, l'autostrada per il Cielo": "Saint Carlo Acutis, the highway to Heaven", "San Francesco e San Carlo Acutis": "Saint Francis and Saint Carlo Acutis", "Da concordare": "To be agreed", "Offerta libera in loco": "Free-will offering on site", "Offerta online con carta": "Online offering by card", "Pagamento presso il Museo il giorno della visita": "Payment at the Museum on the day of the visit", "Pagamento anticipato con carta di credito": "Advance payment by credit card", "Pagamento in loco presso la segreteria": "Payment on site at the office", "Secondo il percorso scelto": "According to the chosen programme", "Errore del server": "Server error", "Richiesta non valida": "Invalid request", "Servizio non valido": "Invalid service", "Le prenotazioni per questo servizio non sono ancora attive.": "Bookings for this service are not open yet.", "Data o orario non validi": "Invalid date or time", "La data scelta non è più prenotabile": "The chosen date can no longer be booked", "Numero di persone non valido": "Invalid number of people", "Dati del referente incompleti": "Group leader details are incomplete", "Indica provincia, CAP e nazione": "Please enter province/state, postcode and country", "Scegli il tema dell'incontro": "Please choose the theme of the meeting", "Scegli la lingua della visita": "Please choose the language of the visit", "Le Sante Messe sono prenotabili solo se il gruppo ha il proprio Celebrante: indica i suoi dati.": "Holy Masses can only be booked if the group has its own celebrant: please enter his details.", "Dati dell'agenzia incompleti": "Travel agency details are incomplete", "Nel frattempo i posti di questo orario si sono esauriti: scegli un altro orario.": "In the meantime the places for this time have been taken: please choose another time.", "Il file del celebret supera i 2 MB.": "The celebret file is larger than 2 MB.", "Compila tutti i campi obbligatori della scheda.": "Please fill in all the required fields of the form.", "Numero di alunni o di accompagnatori non valido.": "Invalid number of pupils or accompanying adults.", "Scegli almeno un'attività didattica.": "Please choose at least one educational activity.", "Per questo servizio la modifica online non è disponibile.": "Online changes are not available for this service.", "La prenotazione è annullata.": "This booking has been cancelled.", "Non ci sono posti disponibili per modificare il numero dei partecipanti.": "There are no places available to change the number of participants.", "Modifica non disponibile.": "Change not available."},TLR=[["^Il numero minimo di persone è (\\d+)$", "The minimum number of people is $1"], ["^La visita va prenotata almeno (\\d+) giorni prima\\.$", "The visit must be booked at least $1 days in advance."], ["^La scheda va inviata almeno (\\d+) giorni prima della data dell'attività\\.$", "The form must be sent at least $1 days before the date of the activity."], ["^Link non valido\\. Per modifiche contatta la Segreteria allo (.+)\\.$", "Invalid link. For changes please contact the Office on +39 $1."], ["^Puoi indicare da (\\d+) a (\\d+) partecipanti\\.$", "You can enter from $1 to $2 participants."], ["^Le modifiche online sono possibili fino al giorno precedente la celebrazione\\. Contatta la Segreteria allo (.+)\\.$", "Online changes are possible until the day before the celebration. Please contact the Office on +39 $1."], ["^In questo orario la Sala della Spogliazione è occupata: possono essere accolti al massimo (\\d+) partecipanti\\. Scegli un altro orario\\.$", "At this time the Hall of the Renunciation is in use: at most $1 participants can be welcomed. Please choose another time."]];const TL=s=>{if(s==null)return s;if(TLD[s])return TLD[s];for(const [re,to] of TLR){const m=new RegExp(re).exec(s);if(m)return to.replace(/\$(\d)/g,(_,i)=>m[i])}return s};
+const API='https://script.google.com/macros/s/AKfycbyWy_RIb6D8UZ3hxSqHBTPTg3VzMpjUU5F5TWunvitt2LCXW8tVadhaur4svKYyeHVSFg/exec';/* URL dell'app web Google Apps Script (termina con /exec). Vuoto = modalità dimostrativa nel browser */
+let SESS=null;try{SESS=JSON.parse(sessionStorage.getItem('ssp-sess')||'null')}catch(e){}
+let LOADED=false,SNAP=null;
+function saveSess(){try{SESS?sessionStorage.setItem('ssp-sess',JSON.stringify(SESS)):sessionStorage.removeItem('ssp-sess')}catch(e){}}
+async function api(action,data){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:SESS&&SESS.token,lang:LANG,...data})});const j=await r.json();if(!j.ok){const e=new Error(TL(j.error||'Errore del server'));e.full=j.full;throw e}return j}
+function toast(m,bad){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');t.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:99;padding:12px 18px;border-radius:10px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:90vw';document.body.appendChild(t)}t.style.background=bad?'#8a1f24':'#2d6a3e';t.style.color='#fff';t.textContent=m;t.hidden=false;clearTimeout(window._tt);window._tt=setTimeout(()=>t.hidden=true,bad?7000:3000)}
+function loading(m){app.innerHTML=`<div class="wrap"><p style="padding:60px 0;text-align:center;color:var(--soft)">${m||'Loading…'}</p></div>`}
+const snapOf=()=>({b:Object.fromEntries(DB.bookings.map(b=>[b.id,JSON.stringify([b.stato,b.celebret&&[b.celebret.stato,b.celebret.req,b.celebret.note]])])),bl:Object.fromEntries(DB.blocks.map(x=>[x.id,JSON.stringify(x)])),u:Object.fromEntries(DB.users.map(x=>[x.u,JSON.stringify([x.ruolo,x.attivo,x.nome])])),m:new Set(DB.mail.map(m=>m.id))});
+async function pubLoad(){const r=await api('availability',{});DB.bookings=Object.entries(r.occ).map(([k,n])=>{const [svc,kk]=k.split('|');return{svc,k:kk,n,stato:'Confermata',date:kk.slice(0,10)}});DB.blocks=r.blocks;LOADED=false}
+async function apiLoad(){const r=await api('load',{});DB={bookings:r.bookings,blocks:r.blocks,mail:r.mail,users:r.users};SESS.user=r.user;saveSess();LOADED=true;SNAP=snapOf()}
+async function apiSync(){if(!SESS||!LOADED||!SNAP)return;const o=SNAP,n=snapOf();
+ const bookings=DB.bookings.filter(b=>o.b[b.id]!==n.b[b.id]).map(b=>({id:b.id,stato:b.stato,celebret:b.celebret?{stato:b.celebret.stato,req:b.celebret.req,note:b.celebret.note}:null}));
+ const blocks=DB.blocks.filter(x=>o.bl[x.id]!==n.bl[x.id]);
+ const users=DB.users.filter(x=>x.pw||o.u[x.u]!==n.u[x.u]).map(x=>({u:x.u,nome:x.nome,ruolo:x.ruolo,attivo:x.attivo!==false,pw:x.pw}));
+ const mails=DB.mail.filter(m=>!o.m.has(m.id)&&['curia','annullata','confermata'].includes(m.tipo)).map(m=>({bid:m.bid,tipo:m.tipo,to:m.to,subj:m.subj,text:m.text}));
+ DB.users.forEach(x=>delete x.pw);SNAP=snapOf();
+ if(!bookings.length&&!blocks.length&&!users.length&&!mails.length)return;
+ try{const r=await api('sync',{bookings,blocks,users,mails});const bad=(r.sent||[]).filter(m=>m.error);toast(bad.length?'Salvato, ma un\'email non è partita: '+bad[0].error:(mails.length?'Salvato · email inviata':'Salvato'),bad.length>0)}
+ catch(e){if(e.message==='SESSIONE_SCADUTA'){toast('Sessione scaduta: accedi di nuovo.',true);SESS=null;saveSess();login()}else{toast('Modifica NON salvata: '+e.message,true);try{await apiLoad();admin()}catch(_){}}}}
+let DB=null;try{DB=JSON.parse(localStorage.getItem(LS))}catch(e){}
+const persist=()=>{if(API){apiSync();return true}try{localStorage.setItem(LS,JSON.stringify(DB));return true}catch(e){return false}};
+const usedBy=(svc,k)=>(DB?DB.bookings:[]).filter(b=>b.svc===svc&&b.k===k&&b.stato!=='Annullata').reduce((a,b)=>a+b.n,0);
+let st=null;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date();today.setHours(0,0,0,0);
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=d=>d.toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const eur=n=>n.toLocaleString(LOC,{style:'currency',currency:'EUR'});
+function seed(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;return h}
+const actBlocks=(svc,k)=>((DB&&DB.blocks)||[]).filter(x=>!x.removed&&x.svc===svc&&x.k===k);
+const closed=(svc,k)=>actBlocks(svc,k).some(x=>x.all);
+const blocked=(svc,k)=>closed(svc,k)?S[svc].cap:actBlocks(svc,k).reduce((a,x)=>a+x.posti,0);
+function posti(svc,d,t){const k=key(d)+t;if(closed(svc,k))return 0;if(S[svc].one&&usedBy(svc,k)>0)return 0;return Math.max(0,S[svc].cap-usedBy(svc,k)-blocked(svc,k))}
+const salaOcc=(svc,k)=>actBlocks(svc,k).some(x=>x.sala);
+const SALA_TXT='Hall of the Renunciation in use: at most 60 people';
+const pubSlots=(svc,d)=>slotsFor(svc,d).filter(t=>!closed(svc,key(d)+t));
+function openDay(svc,d){const max=new Date(today);max.setDate(max.getDate()+120);const mn=new Date(today);mn.setDate(mn.getDate()+(S[svc].anticipo||1));return d>=mn&&d<=max&&S[svc].days.includes(d.getDay())}
+/* Feste religiose (oltre alle domeniche): precetto in Italia + San Rufino e San Francesco */
+function festivo(d){return ['1-1','1-6','8-12','8-15','10-4','11-1','12-8','12-25'].includes((d.getMonth()+1)+'-'+d.getDate())}
+function slotsFor(svc,d){return d.getDay()===0||(S[svc].sabFest&&d.getDay()===6)||(S[svc].festivi&&festivo(d))?S[svc].slots.fest:S[svc].slots.fer}
+const pd=s=>{const [y,m,d]=s.split('-');return new Date(+y,m-1,+d)};
+function seedDB(){
+ DB={bookings:[],mail:[],blocks:[],users:(DB&&DB.users)||null};if(!DB.users)seedUsers();const N=["Parrocchia San Michele, Bergamo","Liceo Galilei, Perugia","Cresimandi Santa Rita, Roma","Gruppo giovani Azione Cattolica, Bari","Pellegrinaggio diocesi di Cracovia","Scuola media Pascoli, Foligno","Unitalsi Toscana","Parrocchia Sacro Cuore, Torino","Associazione Amici di Carlo, Milano","Oratorio Don Bosco, Napoli","Famiglia Bianchi","Gruppo Terza Età, Spoleto"];
+ const P=[["Giulia","Ferri"],["Marco","Conti"],["Anna","Greco"],["Paolo","Russo"],["Elena","Marino"],["Luca","Galli"],["Sara","Costa"],["Davide","Fontana"],["Chiara","Rinaldi"],["Matteo","Leone"],["Francesca","Villa"],["Stefano","Moretti"]];
+ const stati=["Confermata","Confermata","Confermata","Confermata","Confermata","Annullata"];
+ for(let i=0;i<N.length;i++){const svc=ORDER[i%4],s=S[svc];let d=new Date(today);d.setDate(d.getDate()+1+(i*3)%10);while(!openDay(svc,d))d.setDate(d.getDate()+1);
+  const sl=slotsFor(svc,d),t=sl[i%sl.length],n=Math.min(s.cap,[12,28,40,18,55,22,9,35,15,26,4,20][i]),dk=key(d);
+  const nI=s.price?Math.ceil(n*.6):0;
+  const b={id:'SP-'+svc.slice(0,2).toUpperCase()+'-'+(10000+seed(N[i])%89999),svc,date:dk,time:t,k:dk+t,n,tickets:{intero:nI,ridotto:s.price?n-nI:0},importo:s.price?nI*s.price+(n-nI)*s.price*.6:0,
+   data:{nome:P[i][0],cognome:P[i][1],gruppo:N[i],email:P[i][0].toLowerCase()+'.'+P[i][1].toLowerCase()+'@esempio.it',cell:'3'+String(seed(N[i])).slice(0,9).padEnd(9,'0'),tipo:s.thirdOpt[i%s.thirdOpt.length],dis:i%5===0?1:0,note:''},
+   pay:s.price?(i%2?'Pagamento anticipato con carta di credito':'Pagamento in loco presso la segreteria'):'Offerta libera in loco',stato:stati[i%6],creata:new Date(Date.now()-(12-i)*36e5*7).toISOString()};
+  if(svc==='messe'&&i%8===0){const cn=[['Don','Andrea','Colombo','Diocesi di Bergamo'],['Padre','Piotr','Nowak','Arcidiocesi di Cracovia']][i?1:0];b.data.x1='Sacerdote che accompagna il gruppo';b.data.cel={titolo:cn[0],nome:cn[1],cognome:cn[2],diocesi:cn[3],email:cn[1].toLowerCase()+'.'+cn[2].toLowerCase()+'@esempio.it',tel:''};b.data.cel.scad=i?'2026-08-31':'2027-06-30';b.data.cel.curia=i?'kuria@esempio.pl':'cancelleria@diocesibergamo-esempio.it';b.celebret=demoCelebret(cn[1]+' '+cn[2]);if(!i){b.celebret.stato='Idoneo';b.celebret.req={f:1,o:1,v:1}}}else if(svc==='messe')b.data.x1='Sacerdote del Santuario';
+  DB.bookings.push(b);sendMail(b,'confermata',b.creata);if(b.stato==='Annullata')sendMail(b,'annullata',b.creata)}
+ seedBlocks();persist();
+}
+function celebForm(c){return `<div class="celeb hidden" id="celeb"><h5>Details of the group's celebrant</h5>
+ <div><label class="l" for="cT">Title</label><select id="cT">${[['Don','Rev. (Don)'],['Padre','Father (Fr.)'],['Fra','Brother (Br.)'],['Mons.','Monsignor (Mgr.)'],['Sac.','Rev.']].map(([o,l])=>`<option value="${o}" ${c.titolo===o?'selected':''}>${l}</option>`).join('')}</select></div>
+ <div><label class="l" for="cN">First name <span class="req">*</span></label><input type="text" id="cN" value="${esc(c.nome||'')}"></div>
+ <div><label class="l" for="cC">Surname <span class="req">*</span></label><input type="text" id="cC" value="${esc(c.cognome||'')}"></div>
+ <div><label class="l" for="cD">Diocese or religious order <span class="req">*</span></label><input type="text" id="cD" placeholder="E.g. Archdiocese of Westminster, OFM Conv." value="${esc(c.diocesi||'')}"></div>
+ <div><label class="l" for="cE">Celebrant's email <span class="req">*</span></label><input type="email" id="cE" value="${esc(c.email||'')}"></div>
+ <div><label class="l" for="cP">Celebrant's phone</label><input type="tel" id="cP" value="${esc(c.tel||'')}"></div>
+ <div><label class="l" for="cX">Celebret expiry date</label><input type="date" id="cX" value="${esc(c.scad||'')}"></div>
+ <div><label class="l" for="cM">Email of the Curia or Ordinary who issued it</label><input type="email" id="cM" placeholder="chancery@diocese.org" value="${esc(c.curia||'')}"></div>
+ <div class="full"><label class="l" for="cF">Valid celebret (optional)</label><input type="file" id="cF" accept="application/pdf,image/jpeg,image/png"><div class="fok" id="cOk">${st.celebret?'Uploaded: '+esc(st.celebret.name):''}</div><p class="legend" style="margin:4px 0 0">PDF, JPG or PNG, maximum 1.5 MB. Without a valid celebret the priest will not be able to preside.</p></div></div>`}
+function demoCelebret(n){const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="420" height="300"><rect width="420" height="300" fill="#fbf7ef" stroke="#8a7a5a" stroke-width="6"/><text x="210" y="50" font-family="serif" font-size="26" text-anchor="middle" fill="#3a2a1a">CELEBRET</text><text x="210" y="80" font-family="serif" font-size="14" text-anchor="middle" fill="#5a4a3a">Documento di esempio</text><text x="40" y="140" font-family="serif" font-size="17" fill="#2a1a10">Si attesta che il Rev. ${n}</text><text x="40" y="170" font-family="serif" font-size="17" fill="#2a1a10">è sacerdote in piena comunione</text><text x="40" y="200" font-family="serif" font-size="17" fill="#2a1a10">ed è autorizzato a celebrare.</text><circle cx="340" cy="245" r="32" fill="none" stroke="#9b2c2c" stroke-width="3"/><text x="340" y="250" font-family="serif" font-size="12" text-anchor="middle" fill="#9b2c2c">Curia</text></svg>`;return{name:'celebret-'+n.toLowerCase().replace(/\W+/g,'-')+'.svg',type:'image/svg+xml',size:svg.length,url:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg),stato:'Da verificare',req:{}}}
+const CST={'Da verificare':'v','Idoneo':'c','Da chiarire':'w','Non idoneo':'x'};
+const REQ=[['f','Firma e timbro dell\'Ordinario presenti'],['o','Rilasciato dall\'Ordinario competente (Vescovo o Superiore maggiore)'],['v','In corso di validità alla data della celebrazione']];
+function showCelebret(b){const c=b.celebret,cel=b.data.cel||{};c.req=c.req||{};const ok=/^data:(image\/(png|jpeg|svg\+xml)|application\/pdf)[;,]/.test(c.url);
+ const scadOk=cel.scad&&cel.scad>=b.date;
+ let view='';if(ok&&c.type==='application/pdf'){view=`<iframe class="cfr" title="Celebret" src="${esc(c.url)}"></iframe><p class="sim">Se l'anteprima del PDF non si vede, il visualizzatore la blocca: nel sistema reale si aprirà in una nuova scheda.</p>`}else if(ok)view=`<img class="cprev" alt="Celebret di ${esc(cel.nome||'')}" src="${esc(c.url)}">`;
+ if(!ok&&/^https:\/\//.test(c.url||''))view=`<p><a class="pill" href="${esc(c.url)}" target="_blank" rel="noopener">Apri il celebret su Google Drive</a></p>`;
+ const req=DB.mail.filter(m=>m.bid===b.id&&m.tipo==='curia');
+ document.getElementById('mdT').textContent='Celebret · '+b.id;
+ document.getElementById('mdB').innerHTML=`<dl class="sum" style="margin-top:14px"><dt>Celebrante</dt><dd>${esc((cel.titolo||'')+' '+(cel.nome||'')+' '+(cel.cognome||''))}</dd><dt>Diocesi / Ordine</dt><dd>${esc(cel.diocesi||'')}</dd><dt>Contatti</dt><dd>${esc(cel.email||'')}${cel.tel?' · '+esc(cel.tel):''}</dd><dt>Curia emittente</dt><dd>${esc(cel.curia||'non indicata')}</dd><dt>Scadenza</dt><dd>${cel.scad?esc(pd(cel.scad).toLocaleDateString('it-IT')):'non indicata'} ${cel.scad?(scadOk?'· valido per il '+pd(b.date).toLocaleDateString('it-IT'):'<span class="st x">scaduto alla data della Messa</span>'):''}</dd><dt>File</dt><dd>${esc(c.name)} · ${Math.max(1,Math.round(c.size/1024))} KB</dd><dt>Stato</dt><dd><span class="st ${CST[c.stato]||'v'}">${esc(c.stato||'Da verificare')}</span></dd></dl>${view}
+ <h4 style="margin:12px 0 4px">Requisiti</h4>${REQ.map(([k,l])=>`<label class="chk"><input type="checkbox" data-r="${k}" ${c.req[k]?'checked':''}><span>${l}${k==='v'&&cel.scad&&!scadOk?' <b class="req">(la data di scadenza non lo copre)</b>':''}</span></label>`).join('')}
+ <label class="l" for="cNote" style="margin-top:8px">Annotazioni della sacrestia</label><textarea id="cNote" rows="2">${esc(c.note||'')}</textarea>
+ ${req.length?`<p class="sim">Richieste di verifica inviate alla Curia: ${req.map(m=>`<a href="#" data-m="${esc(m.id)}">${new Date(m.at).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})}</a>`).join(', ')}</p>`:''}
+ <div class="act" data-w style="margin:12px 0 16px"><button class="sb ok" id="cOkB">Segna come idoneo</button><button class="sb" id="cDub">Da chiarire</button><button class="sb" id="cNo">Non idoneo</button><button class="sb" id="cAsk">Chiedi verifica all'Ordinario</button></div><div class="err" id="cErr"></div><div id="cCompose"></div>`;
+ const B=document.getElementById('mdB'),note=()=>{c.note=document.getElementById('cNote').value.trim()};
+ B.querySelectorAll('[data-r]').forEach(x=>x.onchange=()=>{c.req[x.dataset.r]=x.checked;persist()});
+ B.querySelectorAll('[data-m]').forEach(x=>x.onclick=e=>{e.preventDefault();showMail(x.dataset.m)});
+ const set=s=>{note();c.stato=s;persist();admin();showCelebret(b)};
+ document.getElementById('cOkB').onclick=()=>{if(!REQ.every(([k])=>c.req[k]))return document.getElementById('cErr').textContent='Per dichiararlo idoneo spunta tutti e tre i requisiti.';set('Idoneo')};
+ document.getElementById('cDub').onclick=()=>set('Da chiarire');
+ document.getElementById('cNo').onclick=()=>set('Non idoneo');
+ document.getElementById('cAsk').onclick=()=>{note();const miss=REQ.filter(([k])=>!c.req[k]).map(([,l])=>'- '+l[0].toLowerCase()+l.slice(1));
+  const txt=`Reverendissima Cancelleria,\n\nil Santuario della Spogliazione di Assisi ha ricevuto una richiesta di celebrazione della Santa Messa per ${pd(b.date).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'})} alle ore ${b.time}, presieduta da ${(cel.titolo||'')} ${cel.nome} ${cel.cognome} (${cel.diocesi}), che accompagna il gruppo ${b.data.gruppo||'di pellegrini'}.\n\nIl celebret presentato (scadenza ${cel.scad?pd(cel.scad).toLocaleDateString('it-IT'):'non indicata'}) richiede un chiarimento sui seguenti punti:\n${miss.length?miss.join('\n'):'- conferma dell\'idoneità a celebrare'}${c.note?'\n\nNote: '+c.note:''}\n\nVi chiediamo cortesemente di confermarci se il sacerdote è idoneo a celebrare, rispondendo a questa email o chiamando il 075.6971311.\n\nRingraziando per la collaborazione, porgiamo cordiali saluti.\n\nLa Sacrestia del Santuario della Spogliazione\nPiazza del Vescovado, 3 · 06081 Assisi (PG)`;
+  document.getElementById('cCompose').innerHTML=`<div class="mail" style="margin-top:4px"><div style="padding:14px 16px"><label class="l" for="qTo">A</label><input type="email" id="qTo" value="${esc(cel.curia||'')}"><label class="l" for="qSu" style="margin-top:10px">Oggetto</label><input type="text" id="qSu" value="${esc('Richiesta verifica idoneità celebret · '+(cel.titolo||'')+' '+cel.nome+' '+cel.cognome+' · '+b.id)}"><label class="l" for="qBo" style="margin-top:10px">Testo</label><textarea id="qBo" rows="14">${esc(txt)}</textarea><div class="act" style="margin-top:10px"><button class="sb ok" id="qSend">Invia alla Curia</button><button class="sb" id="qCan">Annulla</button></div><div class="err" id="qErr"></div></div></div>`;
+  document.getElementById('qCan').onclick=()=>document.getElementById('cCompose').innerHTML='';
+  document.getElementById('qSend').onclick=()=>{const to=document.getElementById('qTo').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to))return document.getElementById('qErr').textContent='Inserisci un indirizzo email valido.';
+   DB.mail.unshift({id:b.id+'-curia-'+DB.mail.length,bid:b.id,tipo:'curia',to,subj:document.getElementById('qSu').value.trim(),text:document.getElementById('qBo').value,at:new Date().toISOString()});c.stato='Da chiarire';persist();admin();showMail(DB.mail[0].id)};
+  document.getElementById('qBo').focus()};
+ if(!W()){B.querySelectorAll('[data-w]').forEach(x=>x.remove());B.querySelectorAll('[data-r],#cNote').forEach(x=>x.disabled=true)}
+ const d=document.getElementById('mdlg');if(!d.open)d.showModal()}
+function seedBlocks(){const add=(svc,off,dow,ti,all,n,nota,by)=>{const d=new Date(today);d.setDate(d.getDate()+off);while(!openDay(svc,d)||(dow!=null&&d.getDay()!==dow))d.setDate(d.getDate()+1);const sl=slotsFor(svc,d),t=sl[Math.min(ti,sl.length-1)],dk=key(d);DB.blocks.push({id:'BL-'+DB.blocks.length+'-'+dk+t,svc,date:dk,time:t,k:dk+t,all,posti:all?0:n,nota,by,at:new Date(Date.now()-864e5).toISOString()})};
+ add('messe',2,0,1,true,0,'Messa del Vescovo','Fra Marco (Sacrestia)');add('porta',1,null,2,false,10,'Visita guidata del Santuario per i volontari','Segreteria');add('museo',3,null,0,true,0,'Chiusura per manutenzione','Segreteria')}
+function blockForm(){const T=document.getElementById('mdT'),B=document.getElementById('mdB');T.textContent='Blocca uno slot';let sel=new Set();
+ B.innerHTML=`<div class="f" style="margin-top:14px"><div><label class="l" for="bS">Servizio</label><select id="bS">${ORDER.map(k=>`<option value="${k}">${S[k].t}</option>`).join('')}</select></div><div><label class="l" for="bD">Data</label><input type="date" id="bD" min="${key(today)}" value="${key(new Date(today.getTime()+864e5))}"></div>
+ <div class="full"><span class="l">Orari da bloccare</span><div class="slots" id="bG" style="padding:6px 0"></div></div>
+ <div class="full"><label class="radio"><input type="radio" name="bT" value="all" checked>Chiudi tutto lo slot (sparisce dal calendario pubblico)</label><label class="radio"><input type="radio" name="bT" value="part">Blocca solo una parte dei posti</label><label class="radio hidden" id="bSalaW"><input type="radio" name="bT" value="sala">Sala della Spogliazione occupata (la Catechesi scende a massimo 60 partecipanti)</label><div id="bPw" class="hidden"><label class="l" for="bP">Posti da bloccare</label><input type="number" id="bP" min="1" value="10" style="max-width:160px"></div></div>
+ <div class="full"><label class="l" for="bN">Motivo</label><select id="bN"><option>Messa del Vescovo</option><option>Messa interna della comunità</option><option>Guida del Santuario</option><option>Chiusura</option><option value="">Altro (scrivi sotto)</option></select><input type="text" id="bN2" placeholder="Nota aggiuntiva" style="margin-top:8px"></div>
+ <div class="full"><label class="l" for="bO">Inserito da</label><input type="text" id="bO" value="${esc(U().nome)}" readonly></div></div>
+ <div class="err" id="bE"></div><div class="act" style="margin:12px 0 18px"><button class="sb ok" id="bSave">Salva blocco</button><button class="sb" id="bCan">Annulla</button></div>`;
+ const g=id=>document.getElementById(id);
+ const grid=()=>{sel=new Set();const svc=g('bS').value,dv=g('bD').value;g('bSalaW').classList.toggle('hidden',!S[svc].sala);if(!S[svc].sala&&document.querySelector('input[name=bT]:checked').value==='sala'){document.querySelector('input[name=bT][value=all]').checked=true;g('bPw').classList.add('hidden')}if(!dv){g('bG').innerHTML='';return}const d=pd(dv);
+  if(!openDay(svc,d)&&dv!==key(today)){g('bG').innerHTML='<p class="legend">In questo giorno il servizio è già chiuso.</p>';return}
+  g('bG').innerHTML=slotsFor(svc,d).map(t=>{const kk=dv+t,u=usedBy(svc,kk),cl=closed(svc,kk);return `<button type="button" class="slot" data-t="${t}" ${cl?'disabled':''} aria-pressed="false"><b>${t}</b><small>${cl?'già chiuso':`${u} prenotati · ${posti(svc,d,t)} liberi${salaOcc(svc,kk)?' · sala occupata':''}`}</small></button>`}).join('');
+  g('bG').querySelectorAll('.slot:not(:disabled)').forEach(x=>x.onclick=()=>{const t=x.dataset.t;sel.has(t)?sel.delete(t):sel.add(t);x.classList.toggle('on',sel.has(t));x.setAttribute('aria-pressed',sel.has(t))})};
+ g('bS').onchange=grid;g('bD').onchange=grid;grid();
+ B.querySelectorAll('input[name=bT]').forEach(x=>x.onchange=()=>g('bPw').classList.toggle('hidden',x.value!=='part'||!x.checked));
+ g('bCan').onclick=()=>document.getElementById('mdlg').close();
+ g('bSave').onclick=()=>{const svc=g('bS').value,dv=g('bD').value,bt=document.querySelector('input[name=bT]:checked').value,sala=bt==='sala'&&!!S[svc].sala,all=bt==='all',n=+g('bP').value,nota=sala?['Sala della Spogliazione occupata',g('bN2').value.trim()].filter(Boolean).join(' · '):[g('bN').value,g('bN2').value.trim()].filter(Boolean).join(' · '),by=g('bO').value.trim(),E=m=>g('bE').textContent=m;
+  if(!sel.size)return E('Seleziona almeno un orario.');if(!nota)return E('Scrivi il motivo del blocco.');if(!by)return E('Indica chi inserisce il blocco.');
+  if(sala){for(const t of sel)if(salaOcc(svc,dv+t))return E(`Alle ${t} la sala risulta già occupata.`)}else if(!all){if(!(n>0))return E('Indica quanti posti bloccare.');for(const t of sel)if(n>posti(svc,pd(dv),t))return E(`Alle ${t} restano solo ${posti(svc,pd(dv),t)} posti liberi.`)}
+  const warn=[...sel].filter(t=>usedBy(svc,dv+t)>0),over=sala?[...sel].filter(t=>usedBy(svc,dv+t)>S[svc].sala):[];
+  for(const t of sel)DB.blocks.push(Object.assign({id:'BL-'+Date.now()+'-'+t,svc,date:dv,time:t,k:dv+t,all,posti:all?0:sala?S[svc].cap-S[svc].sala:n,nota,by,at:new Date().toISOString()},sala?{sala:true}:{}));
+  DB.op=by;persist();F.occD=dv;document.getElementById('mdlg').close();admin();
+  if(all&&warn.length){const m=document.createElement('p');m.className='warn';m.innerHTML=`<b>Attenzione</b>Negli orari ${warn.join(', ')} ci sono già prenotazioni: restano valide, ma conviene avvisare i gruppi.`;document.querySelector('.blocks').prepend(m)}
+  if(over.length){const m=document.createElement('p');m.className='warn';m.innerHTML=`<b>Attenzione</b>Negli orari ${over.join(', ')} c'è già una Catechesi con più di ${S[svc].sala} partecipanti: la prenotazione resta valida, ma conviene verificare con il gruppo.`;document.querySelector('.blocks').prepend(m)}};
+ const d=document.getElementById('mdlg');if(!d.open)d.showModal()}
+const MT={modificata:"Number of participants updated",curia:"Request to the Curia to verify a celebret",ricevuta:"We have received your booking request",confermata:"Your booking is confirmed",annullata:"Your booking has been cancelled"};
+function sendMail(b,tipo,when){DB.mail.unshift({id:b.id+'-'+tipo+'-'+DB.mail.length,bid:b.id,tipo,to:b.data.email,subj:`${MT[tipo]} · ${S[b.svc].t} · ${b.id}`,at:when||new Date().toISOString()})}
+function mailHtml(m){const b=DB.bookings.find(x=>x.id===m.bid);if(!b)return'';const s=S[b.svc],d=b.data;
+ const body={ricevuta:`<p>la Segreteria del Santuario ha ricevuto la tua richiesta. La verificheremo e riceverai una seconda email di conferma entro 48 ore.</p>`,
+  confermata:`${s.mailTesto?`<p>we are pleased to confirm your booking.</p>${s.mailTesto.map(x=>`<p>${esc(x)}</p>`).join('')}`:`<p>we are pleased to confirm your booking. Please show this code at the entrance.</p>`}${s.mailAvviso?`<p class="hl"><b>${s.mailAvviso}</b></p>`:''}${s.mailRules?`<p><b>Guidelines for the celebration</b></p><ul class="rules">${s.mailRules.map(x=>`<li>${x}</li>`).join('')}</ul>`:s.mailTesto?'':'<p>Please arrive 10 minutes before the time shown.</p>'}${b.celebret?`<p>We have received the celebret of ${esc((b.data.cel.titolo||'')+' '+b.data.cel.nome+' '+b.data.cel.cognome)}: it will be checked by the sacristy before the celebration.</p>`:''}${b.tok?`<p>If the number of participants changes you can update it yourself, until the day before the celebration: <a href="#modifica/${esc(b.id)}/${esc(b.tok)}">Change the number of participants</a></p>`:''}`,
+  modificata:`<p>we confirm that the number of participants in your booking has been updated to <b>${esc(b.n)}</b>.</p>${s.mailAvviso?`<p class="hl"><b>${s.mailAvviso}</b></p>`:''}`,
+  annullata:`<p>we inform you that the booking below has been cancelled. For a new date you can book again online or contact the Office.</p>`}[m.tipo];
+ return `<div class="mail"><dl class="mh"><dt>From</dt><dd>Santuario della Spogliazione &lt;reliquiecarloacutis@gmail.com&gt;</dd><dt>To</dt><dd>${esc(m.to)}</dd><dt>Subject</dt><dd><b>${esc(m.subj)}</b></dd><dt>Sent</dt><dd>${new Date(m.at).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})}</dd></dl>
+ <div class="mb"><div class="bar">Shrine of the Renunciation · Assisi</div><div class="c"><p>Dear ${esc(d.nome)} ${esc(d.cognome)}${d.gruppo?` (${esc(d.gruppo)})`:''},</p>${body}
+ <p>Code: <span class="code2">${esc(b.id)}</span></p><dl class="sum">${summaryOf(b).filter(r=>r[0]!=='Contacts').map(([a,v])=>`<dt>${a}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+ <p>We look forward to welcoming you at Piazza del Vescovado, 3 · Assisi. For changes reply to this email or call +39 075.6971311.</p><p>Peace and all good,<br>the Shrine Office</p></div></div></div>`}
+function showMail(id){const m=DB.mail.find(x=>x.id===id);if(!m)return;document.getElementById('mdT').textContent='Email · '+MT[m.tipo];document.getElementById('mdB').innerHTML=(m.tipo==='curia'?`<div class="mail"><dl class="mh"><dt>Da</dt><dd>Sacrestia del Santuario della Spogliazione &lt;reliquiecarloacutis@gmail.com&gt;</dd><dt>A</dt><dd>${esc(m.to)}</dd><dt>Oggetto</dt><dd><b>${esc(m.subj)}</b></dd><dt>Inviata</dt><dd>${new Date(m.at).toLocaleString(LOC,{dateStyle:'medium',timeStyle:'short'})}</dd></dl><div class="c" style="padding:16px 20px;white-space:pre-wrap">${esc(m.text)}</div></div>`:mailHtml(m))+(API?'':'<p class="sim">Simulazione: nessuna email reale è stata inviata.</p>');document.getElementById('mdlg').showModal()}
+
+function home(){
+ document.title="Bookings · Shrine of the Renunciation, Assisi";
+ app.innerHTML=`<section class="hero">${heroSvg()}<div class="wrap"><div class="txt"><h1>Book your visit to the Shrine of the Renunciation</h1><p>Masses, catechesis and visits in the place where Francis stripped himself of everything before the Bishop of Assisi.</p></div></div></section>
+ <div class="wrap"><div class="intro"><p>Welcome! The Shrine is glad to welcome pilgrims and visitors to the church of Santa Maria Maggiore, where Saint Carlo Acutis rests, and to the Bishop's Palace, home of the Old Gate that Saint Francis passed through many times in his life. Entry to the church is free for individual worshippers. Groups (parishes, schools, associations, agencies) must book, so that we can welcome them properly and avoid waiting.</p><p>Choose below the service you would like to book. For special requests please contact the Shrine office on +39 075.6971311.</p></div>
+ <div class="grid">${ORDER.map(k=>{const s=S[k];return `<a class="card${s.off?' off':''}" href="#${k}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><h3>${s.t}</h3><ul>${s.bullets.map(b=>`<li>${b}</li>`).join('')}</ul><span class="go">${s.off?'Coming soon':'Continue <span aria-hidden="true">→</span>'}</span></a>`}).join('')}</div>
+ ${API?'':'<p class="note">Demo prototype: availability, times and prices are sample data.</p>'}</div>`;
+}
+function offPage(k){const s=S[k];document.title=s.t+' · Bookings';
+ app.innerHTML=`<div class="wrap" style="padding:40px 0 60px"><h1>${s.t}</h1><p class="warn" style="margin:20px 0">${s.off} For information please contact the Office on +39 075.6971311.</p><a href="#home">← Back to services</a></div>`}
+function heroSvg(){
+ let w='';for(let i=0;i<9;i++)w+=`<rect x="${620+i*62}" y="${150+(i%3)*10}" width="46" height="${120-(i%3)*10}" fill="var(--stone2)" opacity=".7"/>`;
+ return `<svg viewBox="0 0 1200 360" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+ <defs><linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--stone2)" stop-opacity=".5"/><stop offset="1" stop-color="var(--stone2)"/></linearGradient></defs>
+ <path d="M0 260 C220 180 420 230 640 170 S1000 120 1200 150 V360 H0z" fill="url(#hl)" opacity=".55"/>
+ ${w}
+ <g transform="translate(840 60)"><rect x="0" y="40" width="250" height="260" fill="var(--stone2)"/><path d="M-10 46 L125 -10 L260 46z" fill="var(--saio)" opacity=".85"/>
+ <circle cx="125" cy="120" r="44" fill="var(--stone)" stroke="var(--saio)" stroke-width="5"/>${Array.from({length:12},(_,i)=>`<line x1="125" y1="120" x2="${125+40*Math.cos(i*Math.PI/6)}" y2="${120+40*Math.sin(i*Math.PI/6)}" stroke="var(--saio)" stroke-width="2"/>`).join('')}<circle cx="125" cy="120" r="10" fill="var(--saio)"/>
+ <path d="M95 300 V225 a30 30 0 0 1 60 0 V300z" fill="var(--saio)"/><rect x="0" y="292" width="250" height="8" fill="var(--saio)" opacity=".4"/></g>
+ <g transform="translate(1110 10)"><rect x="0" y="40" width="60" height="310" fill="var(--stone2)"/><rect x="0" y="40" width="60" height="310" fill="var(--saio)" opacity=".12"/><path d="M-6 44 L30 0 L66 44z" fill="var(--saio)" opacity=".85"/><path d="M18 90 v-16 a12 12 0 0 1 24 0 v16z" fill="var(--saio)"/></g>
+ <path d="M0 330 C300 310 700 340 1200 318 V360 H0z" fill="var(--saio)" opacity=".18"/></svg>`;
+}
+
+function service(k){
+ const s=S[k];document.title=s.t+" · Bookings";
+ if(!st||st.svc!==k)st={svc:k,step:0,n:'',tickets:{intero:0,ridotto:0},date:null,time:null,month:null,data:{},pay:'',priv:{}};
+ app.innerHTML=`<div class="wrap"><div class="svc">
+ <aside class="side"><a class="pill" href="#home" style="align-self:flex-start">← Back</a>
+  <div class="acc"><details><summary>Information</summary><div class="in"><p>${s.desc}</p>${s.info?`<p>${s.info}</p>`:''}</div></details><details><summary>Rules</summary><div class="in"><p>${s.rules}</p></div></details><details><summary>How to get here</summary><div class="in"><p>The Shrine is in <a href="https://www.google.com/maps/search/?api=1&query=Santuario+della+Spogliazione%2C+Piazza+del+Vescovado+3%2C+06081+Assisi+PG" target="_blank" rel="noopener">Piazza del Vescovado, 3 – 06081 Assisi (PG)</a> (open in Google Maps), a 5-minute walk from Piazza del Comune.</p><p>Nearby is the multi-storey car park <a href="https://www.sabait.it/it/parcheggio-assisi/parcheggio-saba-mojano" target="_blank" rel="noopener">Mojano car park</a>. Alternatively there is the Porta Nuova car park (shuttle/escalators).</p></div></details></div>
+  <div class="contact"><svg aria-hidden="true"><use href="#i-phone"/></svg><div><b>Contact us</b><span>Phone: +39 075.6971311</span></div></div>
+  <div class="contact"><svg aria-hidden="true"><use href="#i-mail"/></svg><div><b>E-mail</b><span>reliquiecarloacutis@gmail.com</span></div></div>
+  <div class="contact"><svg aria-hidden="true"><use href="#i-pin"/></svg><div><b>Address</b><span>Piazza del Vescovado, 3<br>06081 Assisi (PG) · Italy</span></div></div>
+ </aside>
+ <section class="main"><div class="head"><h2>${s.t}</h2><p>${s.sub}</p></div>
+ <ol class="steps" id="steps"></ol><div id="body"></div></section></div></div>`;
+ render();
+}
+function render(){
+ const s=S[st.svc];
+ document.getElementById('steps').innerHTML=STEPS.map((n,i)=>`<li class="${i===st.step?'on':i<st.step?'done':''}">${n}</li>`).join('');
+ const b=document.getElementById('body');
+ const nav=(next='Next')=>`<div class="err" id="err" role="alert"></div><div class="nav"><button class="pill ghost" id="prev" ${st.step===0?'disabled':''}>Back</button><button class="pill" id="next">${next}</button></div>`;
+ if(st.step===0){
+  const opts=Array.from({length:s.max-(s.min||1)+1},(_,i)=>i+(s.min||1));
+  b.innerHTML=`<div class="box"><h4>Participants</h4><p>Booking is <b>${st.svc==='messe'||st.svc==='catechesi'?'required for groups of at least 10 people':'required for groups'}</b>${st.svc==='messe'||st.svc==='catechesi'?'':' and recommended for individuals'}.${st.svc==='messe'?' <b>Holy Masses can only be booked if the group has its own celebrant.</b>':''} ${s.desc}</p>
+  ${s.warn?`<div class="warn"><b>Please note</b>${s.warn}</div>`:''}
+  ${s.price&&!s.unico?`<h4>Tickets</h4><div class="f"><div><label class="l" for="tI">Full price (${eur(s.price)})</label><input type="number" id="tI" min="0" max="${s.max}" value="${st.tickets.intero}"></div><div><label class="l" for="tR">Reduced (${eur(s.price*.6)})</label><input type="number" id="tR" min="0" max="${s.max}" value="${st.tickets.ridotto}"></div></div><p class="legend" id="tot"></p>`
+  :`<label class="l" for="nP">Select the number of people</label><select id="nP" style="max-width:220px"><option value="">Select</option>${opts.map(o=>`<option ${+st.n===o?'selected':''}>${o}</option>`).join('')}</select>${s.unico?`<p class="legend" id="tot">${eur(s.price)} per person${st.n?` · Total: ${eur(st.n*s.price)}`:''}</p>`:''}`}${s.anticipo>1?`<p class="legend">The visit must be booked at least ${s.anticipo} days in advance.</p>`:''}${st.svc==='museo'?`<p class="warn" style="margin-top:12px"><b>Are you a school?</b>There are dedicated educational programmes for classes, with their own booking form: <a href="#scuole">go to the Schools page</a>.</p>`:''}</div>${nav()}`;
+  if(s.price&&!s.unico){const u=()=>{st.tickets.intero=Math.max(0,+tI.value||0);st.tickets.ridotto=Math.max(0,+tR.value||0);st.n=st.tickets.intero+st.tickets.ridotto;document.getElementById('tot').textContent=`Total: ${st.n} people · ${eur(total())}`};const tI=document.getElementById('tI'),tR=document.getElementById('tR');tI.oninput=tR.oninput=u;u()}
+  else document.getElementById('nP').onchange=e=>{st.n=+e.target.value||'';if(s.unico){st.tickets={intero:st.n,ridotto:0};document.getElementById('tot').textContent=`${eur(s.price)} per person`+(st.n?` · Total: ${eur(st.n*s.price)}`:'')}};
+ }
+ if(st.step===1){
+  if(!st.month){const m=st.date?new Date(st.date):new Date(today);st.month=new Date(m.getFullYear(),m.getMonth(),1)}
+  const m=st.month,first=(m.getDay()+6)%7,len=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+  const minM=new Date(today.getFullYear(),today.getMonth(),1),maxM=new Date(today.getFullYear(),today.getMonth()+4,1);
+  let cells='';for(let i=0;i<first;i++)cells+='<button disabled aria-hidden="true"></button>';
+  for(let d=1;d<=len;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d);const free=openDay(st.svc,dt)&&pubSlots(st.svc,dt).some(t=>posti(st.svc,dt,t)>=st.n);const sel=st.date&&key(st.date)===key(dt);
+   cells+=free?`<button class="av${sel?' sel':''}" data-d="${d}" aria-label="${fmt(dt)}"><span>${d}</span></button>`:`<button disabled>${d}</button>`}
+  b.innerHTML=`<div class="box"><h4>Calendar</h4><p style="margin:0">Select the date, then choose the time.</p>
+  <div class="cal-h"><button id="pm" ${m<=minM?'disabled':''}>‹ Previous</button><b>${MESI[m.getMonth()]} ${m.getFullYear()}</b><button id="nm" ${m>=maxM?'disabled':''}>Next ›</button></div>
+  <div class="cal">${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(g=>`<div>${g}</div>`).join('')}${cells}</div>
+  <p class="legend">Circled dates have places available for ${st.n} ${st.n==1?'person':'people'}.</p>
+  ${st.date&&st.time?`<div class="chosen">${fmt(st.date)} · ${st.time}</div>`:''}</div>${nav()}`;
+  document.getElementById('pm').onclick=()=>{st.month=new Date(m.getFullYear(),m.getMonth()-1,1);render()};
+  document.getElementById('nm').onclick=()=>{st.month=new Date(m.getFullYear(),m.getMonth()+1,1);render()};
+  b.querySelectorAll('.cal .av').forEach(x=>x.onclick=()=>openSlots(new Date(m.getFullYear(),m.getMonth(),+x.dataset.d)));
+ }
+ if(st.step===2){
+  const d=st.data,s3=s.thirdOpt;
+  b.innerHTML=`<div class="box"><h4>Personal details <small style="font-weight:400">(of the group leader)</small></h4><form class="f" id="fm" novalidate>
+  <div><label class="l" for="nome">First name <span class="req">*</span></label><input type="text" id="nome" autocomplete="given-name" value="${esc(d.nome||'')}"></div>
+  <div><label class="l" for="cognome">Surname <span class="req">*</span></label><input type="text" id="cognome" autocomplete="family-name" value="${esc(d.cognome||'')}"></div>
+  <div><label class="l" for="gruppo">Group name</label><input type="text" id="gruppo" value="${esc(d.gruppo||'')}"></div>
+  <div><label class="l" for="email">Email <span class="req">*</span></label><input type="email" id="email" autocomplete="email" value="${esc(d.email||'')}"></div>
+  <div><label class="l" for="cell">Mobile phone <span class="req">*</span></label><div class="tel"><input type="tel" id="cell" autocomplete="tel" placeholder="+44 7700 900123" value="${esc(d.cell||'')}"></div></div>
+  <div><label class="l" for="citta">Town/city</label><input type="text" id="citta" autocomplete="address-level2" value="${esc(d.citta||'')}"></div>
+  <div><label class="l" for="prov">Province/state <span class="req">*</span></label><input type="text" id="prov" maxlength="60" autocomplete="address-level1" value="${esc(d.prov||'')}"></div>
+  <div><label class="l" for="cap">Postcode <span class="req">*</span></label><input type="text" id="cap" maxlength="12" autocomplete="postal-code" value="${esc(d.cap||'')}"></div>
+  <div><label class="l" for="naz">Country <span class="req">*</span></label><input type="text" id="naz" maxlength="60" autocomplete="country-name" value="${esc(d.naz??'')}"></div>
+  <div class="full"><label class="chk"><input type="checkbox" id="ag" ${d.ag?'checked':''}><span>The booking is made by a travel agency</span></label></div>
+  <div class="full f${d.ag?'':' hidden'}" id="agBox" style="margin:0"><div><label class="l" for="agN">Agency name <span class="req">*</span></label><input type="text" id="agN" value="${esc(d.ag?.nome||'')}"></div>
+  <div><label class="l" for="agR">Agency contact person <span class="req">*</span></label><input type="text" id="agR" value="${esc(d.ag?.ref||'')}"></div>
+  <div><label class="l" for="agT">Agency phone <span class="req">*</span></label><input type="tel" id="agT" value="${esc(d.ag?.tel||'')}"></div>
+  <div><label class="l" for="agE">Agency email <span class="req">*</span></label><input type="email" id="agE" value="${esc(d.ag?.email||'')}"></div></div>
+  <div><label class="l" for="tipo">${s.third}</label><select id="tipo">${s3.map(o=>`<option value="${esc(o)}" ${d.tipo===o?'selected':''}>${TL(o)}</option>`).join('')}</select></div>
+  <div><label class="l" for="dis">People with disabilities (number)</label><input type="number" id="dis" min="0" value="${esc(d.dis||0)}"></div>
+  ${s.extra?`<div class="full">${s.extra}</div>`:''}
+  ${st.svc==='messe'?celebForm(d.cel||{}):''}
+  <div class="full"><label class="l" for="note">Notes for the Shrine</label><textarea id="note" rows="3">${esc(d.note||'')}</textarea></div></form></div>${nav()}`;
+  if(s.extra&&d.x1)document.getElementById('x1').value=d.x1;
+  document.getElementById('ag').onchange=e=>document.getElementById('agBox').classList.toggle('hidden',!e.target.checked);
+  if(st.svc==='messe'){const x1=document.getElementById('x1'),cb=document.getElementById('celeb'),tg=()=>cb.classList.toggle('hidden',!x1.value.startsWith('Sacerdote che'));x1.onchange=tg;tg();
+   document.getElementById('cF').onchange=e=>{const f=e.target.files[0],o=document.getElementById('cOk');st.celebret=null;o.textContent='';if(!f)return;
+    if(!/^(application\/pdf|image\/(jpeg|png))$/.test(f.type)){o.textContent='Invalid format: please upload a PDF, JPG or PNG.';return}
+    if(f.size>1.5e6){o.textContent='File too large: maximum 1.5 MB.';return}
+    const rd=new FileReader();rd.onload=()=>{st.celebret={name:f.name,type:f.type,size:f.size,url:rd.result};o.textContent='Uploaded: '+f.name};rd.readAsDataURL(f)}}
+ }
+ if(st.step===3){
+  const t=total();
+  b.innerHTML=`<div class="box"><h4>Payment</h4><div class="price"><b>${t?'Price':'Contribution'}:</b> ${t?eur(t):'free-will offering'}</div>
+  ${t&&s.payLoco?`<label class="radio"><input type="radio" name="pay" value="${s.payLoco}" checked>${TL(s.payLoco)}</label>`:t?`<label class="radio"><input type="radio" name="pay" value="Pagamento anticipato con carta di credito" ${st.pay.startsWith('Pag')?'checked':''}>Advance payment (credit card)</label><label class="radio"><input type="radio" name="pay" value="Pagamento in loco presso la segreteria" ${st.pay.includes('loco')?'checked':''}>Payment on site at the office</label>`
+  :`<label class="radio"><input type="radio" name="pay" value="Offerta libera in loco" ${st.pay.includes('loco')?'checked':''}>Free-will offering on site</label><label class="radio"><input type="radio" name="pay" value="Offerta online con carta" ${st.pay.includes('online')?'checked':''}>Online offering (credit card)</label>`}
+  ${s.payLoco?'':'<p class="legend">Online payment will be connected in the final version.</p>'}</div>${nav()}`;
+ }
+ if(st.step===4){
+  b.innerHTML=`<div class="box"><h4>Summary</h4><dl class="sum">${summary().map(([a,v])=>`<dt>${a}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+  <h4>Privacy</h4><label class="chk"><input type="checkbox" id="p1" ${st.priv.p1?'checked':''}><span>I have read the privacy notice (EU Regulation 2016/679) and I consent to the processing of my data to manage the booking. <span class="req">*</span></span></label>
+  <label class="chk"><input type="checkbox" id="p2" ${st.priv.p2?'checked':''}><span>I accept the Shrine's rules for this service. <span class="req">*</span></span></label>
+  <label class="chk"><input type="checkbox" id="p3" ${st.priv.p3?'checked':''}><span>I would like to receive news about the Shrine's activities (optional).</span></label></div>${nav('Confirm booking')}`;
+ }
+ if(st.step===5){
+  b.innerHTML=`<div class="box okbox"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M20 33l8 8 16-17"/></svg><h3 style="font-size:28px">Booking confirmed</h3><p>Booking code</p><div class="code">${st.code}</div><p>You will receive a confirmation at <b>${esc(st.data.email)}</b>. Please show the code at the entrance.</p><dl class="sum" style="text-align:left;max-width:440px;margin:14px auto">${summary().map(([a,v])=>`<dt>${a}</dt><dd>${esc(v)}</dd>`).join('')}</dl><h4 style="margin-top:22px;text-align:left">Confirmation email sent automatically to the group leader</h4>${mailHtml(DB.mail.find(m=>m.bid===st.code))}<p class="sim" style="text-align:left">${API?'We have sent you this confirmation email: if you cannot find it, please check your spam folder too.':'Simulation: the email was not really sent.'}</p><div class="act" style="justify-content:center;margin-top:14px"><a class="pill" href="#home">Back to services</a></div></div>`;
+  document.getElementById('steps').innerHTML=STEPS.map(n=>`<li class="done">${n}</li>`).join('');
+  return;
+ }
+ document.getElementById('prev').onclick=()=>{save();st.step--;render();scrollTop()};
+ document.getElementById('next').onclick=next;
+}
+function total(){const s=S[st.svc];return s.unico?(+st.n||0)*s.price:s.price?st.tickets.intero*s.price+st.tickets.ridotto*s.price*.6:0}
+function summary(){return summaryOf({svc:st.svc,date:st.date?key(st.date):'',time:st.time,n:st.n,data:st.data,pay:st.pay,importo:total()})}
+function summaryOf(b){const s=S[b.svc],d=b.data;const r=[["Service",s.t],["Date",b.date?fmt(pd(b.date)):''],["Time",b.time||''],["People",String(b.n)],["Group leader",`${d.nome||''} ${d.cognome||''}`],["Group",d.gruppo||'—'],[s.third,TL(d.tipo||'')]];if(d.x1)r.push([b.svc==='messe'?'Celebrant':b.svc==='museo'?'Language':'Theme',d.cel?`${d.cel.titolo||''} ${d.cel.nome} ${d.cel.cognome} (${d.cel.diocesi})`:TL(d.x1)]);if(b.celebret||(b.svc===st?.svc&&st?.celebret&&d.cel))r.push(['Celebret',(b.celebret||st.celebret).name]);if(d.prov||d.cap||d.naz)r.push(["From",[d.citta,d.prov?'('+d.prov+')':'',d.cap,d.naz].filter(Boolean).join(' ')]);if(d.ag)r.push(["Agency",`${d.ag.nome} · ${d.ag.ref} · ${d.ag.tel} · ${d.ag.email}`]);r.push(["Contacts",`${d.email||''} · ${d.cell||''}`],["Payment",`${TL(b.pay)}${b.importo?' · '+eur(b.importo):''}`]);return r}
+function save(){if(st.step===2){const g=id=>document.getElementById(id);st.data={nome:g('nome').value.trim(),cognome:g('cognome').value.trim(),gruppo:g('gruppo').value.trim(),email:g('email').value.trim(),cell:g('cell').value.trim(),citta:g('citta').value.trim(),prov:g('prov').value.trim(),cap:g('cap').value.trim(),naz:g('naz').value.trim(),ag:g('ag').checked?{nome:g('agN').value.trim(),ref:g('agR').value.trim(),tel:g('agT').value.trim(),email:g('agE').value.trim()}:null,tipo:g('tipo').value,dis:g('dis').value,note:g('note').value.trim(),x1:g('x1')?g('x1').value:''};if(g('cN')&&st.data.x1.startsWith('Sacerdote che'))st.data.cel={nome:g('cN').value.trim(),cognome:g('cC').value.trim(),titolo:g('cT').value,diocesi:g('cD').value.trim(),email:g('cE').value.trim(),tel:g('cP').value.trim(),scad:g('cX').value,curia:g('cM').value.trim()}}
+ if(st.step===3){const p=document.querySelector('input[name=pay]:checked');st.pay=p?p.value:''}
+ if(st.step===4)['p1','p2','p3'].forEach(i=>st.priv[i]=document.getElementById(i).checked)}
+function next(){
+ const s=S[st.svc],err=m=>{document.getElementById('err').textContent=m};save();
+ if(st.step===0){if(!st.n)return err(s.price&&!s.unico?'Please enter at least one ticket.':'Please select the number of people.');if(st.n>s.max)return err(`At most ${s.max} people per slot: please book more than one slot.`);if(st.date&&st.time&&posti(st.svc,st.date,st.time)<st.n){st.date=st.time=null}}
+ if(st.step===1&&!(st.date&&st.time))return err('Please select a date and a time.');
+ if(st.step===2){const d=st.data;if(!d.nome||!d.cognome||!d.email||!d.cell||!d.prov||!d.cap||!d.naz)return err('Please fill in the required fields marked with *.');if(st.svc==='museo'&&!d.x1)return err('Please choose the language of the visit.');if(st.svc==='catechesi'&&!d.x1)return err('Please choose the theme of the meeting.');if(d.ag&&(!d.ag.nome||!d.ag.ref||!d.ag.tel||!d.ag.email))return err('Please fill in all the agency details.');if(d.ag&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.ag.email))return err('Please enter a valid agency email address.');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email))return err('Please enter a valid email address.');if(!/^\+?[0-9 ().-]{6,22}$/.test(d.cell))return err('Please enter a valid mobile number.');if(d.cel){const c=d.cel;if(!c.nome||!c.cognome||!c.diocesi||!c.email)return err("Please fill in the celebrant's details marked with *.");if(c.curia&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.curia))return err('Please enter a valid email address for the Curia.');if(c.scad&&c.scad<key(st.date))return err('The celebret will have expired by the date of the celebration: please attach a valid one.');}}
+ if(st.step===3&&!st.pay)return err('Please choose a payment method.');
+ if(st.step===4){if(!st.priv.p1||!st.priv.p2)return err('To confirm you must accept the privacy notice and the rules.');if(API)return bookRemote(err);const dk=key(st.date);if(posti(st.svc,st.date,st.time)<st.n)return err('Nel frattempo i posti di questo orario si sono esauriti: torna allo step 2.');st.code='SP-'+st.svc.slice(0,2).toUpperCase()+'-'+(seed(dk+st.time+Date.now())%89999+10000);const b={id:st.code,svc:st.svc,date:dk,time:st.time,k:dk+st.time,n:st.n,tickets:{...st.tickets},importo:total(),data:{...st.data},pay:st.pay,stato:'Confermata',creata:new Date().toISOString()};if(st.data.cel&&st.celebret)b.celebret={...st.celebret,stato:'Da verificare',req:{}};DB.bookings.push(b);sendMail(b,'confermata');if(!persist())return err('Il file del celebret è troppo grande per la memoria del browser: caricane uno più leggero.')}
+ st.step++;render();scrollTop();
+}
+async function bookRemote(err){const bt=document.getElementById('next');if(bt.disabled)return;bt.disabled=true;err('');const old=bt.textContent;bt.textContent='Sending…';
+ const dk=key(st.date),b={svc:st.svc,date:dk,time:st.time,n:st.n,tickets:{...st.tickets},importo:total(),data:{...st.data},pay:st.pay};
+ try{const r=await api('book',{booking:b,celebret:st.data.cel&&st.celebret?{name:st.celebret.name,url:st.celebret.url}:null});st.code=r.booking.id;DB.bookings.push(r.booking);DB.mail.unshift(r.mail);st.step++;render();scrollTop()}
+ catch(e){bt.disabled=false;bt.textContent=old;err(e.message||'Connection error: please try again.');if(e.full)pubLoad().catch(()=>{})}}
+function scrollTop(){document.querySelector('.main')?.scrollIntoView({block:'start',behavior:'smooth'})}
+function openSlots(d){
+ document.getElementById('dlgT').textContent='Choose a time · '+d.toLocaleDateString(LOC);
+ slotsEl.innerHTML=pubSlots(st.svc,d).map(t=>{const p=posti(st.svc,d,t);return `<button class="slot" data-t="${t}" ${p<st.n?'disabled':''}><b>${t}</b><small>${p?`(${p} places)`:'full'}</small>${salaOcc(st.svc,key(d)+t)?`<small class="sala">${SALA_TXT}</small>`:''}</button>`}).join('')+(pubSlots(st.svc,d).some(t=>salaOcc(st.svc,key(d)+t))?`<p class="warn" style="grid-column:1/-1;margin:6px 0 0"><b>Please note</b>At some times the Hall of the Renunciation is in use: at most ${S[st.svc].sala} participants can be welcomed${st.n>S[st.svc].sala?', so those times are not available for your group':''}.</p>`:'');
+ slotsEl.querySelectorAll('.slot:not(:disabled)').forEach(x=>x.onclick=()=>{st.date=d;st.time=x.dataset.t;dlg.close();render()});
+ dlg.showModal();
+}
+document.getElementById('dlgX').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+let F={svc:'',stato:'',from:key(today),q:'',occD:'',cv:'settimana',cd:key(today),cs:'',cf:''};
+const SH={messe:'Messe',catechesi:'Catechesi',porta:'Porta',museo:'Museo'};
+const GG=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];
+function slotInfo(svc,d,t){const kk=key(d)+t,c=S[svc].cap,u=usedBy(svc,kk),cl=closed(svc,kk),bl=cl?Math.max(0,c-u):Math.min(blocked(svc,kk),Math.max(0,c-u)),free=cl||(S[svc].one&&u>0)?0:Math.max(0,c-u-bl);return{c,u,bl,cl,free,nota:actBlocks(svc,kk).map(x=>x.nota).join(', ')}}
+const match=i=>!F.cf||(F.cf==='liberi'&&i.free>0)||(F.cf==='pieni'&&i.free===0)||(F.cf==='prenotati'&&i.u>0)||(F.cf==='bloccati'&&i.bl>0);
+const tint=i=>{if(i.cl)return 't-cl';const pc=(i.u+i.bl)/i.c;return pc>=1?'t-full':pc>=.75?'t-p3':pc>=.4?'t-p2':pc>0?'t-p1':'t-p0'};
+function calHtml(){
+ const svcs=F.cs?[F.cs]:ORDER,base=pd(F.cd);let start,days=[],title;
+ if(F.cv==='settimana'){start=new Date(base);start.setDate(start.getDate()-((start.getDay()+6)%7));for(let i=0;i<7;i++){const d=new Date(start);d.setDate(d.getDate()+i);days.push(d)}
+  title=`${days[0].toLocaleDateString('it-IT',{day:'numeric',month:'short'})} – ${days[6].toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})}`}
+ else{start=new Date(base.getFullYear(),base.getMonth(),1);const len=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();for(let i=1;i<=len;i++)days.push(new Date(base.getFullYear(),base.getMonth(),i));title=`${MESI[base.getMonth()]} ${base.getFullYear()}`}
+ let tot={c:0,u:0,bl:0,free:0,n:0};
+ const acc=i=>{tot.c+=i.c;tot.u+=i.u;tot.bl+=i.bl;tot.free+=i.free;tot.n++};
+ let body='';
+ if(F.cv==='settimana'){
+  body=svcs.map(k=>{const times=[...new Set(S[k].slots.fer.concat(S[k].slots.fest))].sort();
+   return `<h3 class="ch">${S[k].t} <small>${S[k].cap} posti per turno</small></h3><div class="tw"><table class="wk"><thead><tr><th>Ora</th>${days.map(d=>`<th class="${key(d)===key(today)?'td':''}">${GG[(d.getDay()+6)%7]} ${d.getDate()}</th>`).join('')}</tr></thead><tbody>${times.map(t=>`<tr><th>${t}</th>${days.map(d=>{
+    if(d<today||!openDay(k,d)&&key(d)!==key(today)||!slotsFor(k,d).includes(t))return `<td class="na">${d<today&&openDay(k,d)&&slotsFor(k,d).includes(t)?'passato':'—'}</td>`;
+    const i=slotInfo(k,d,t);acc(i);return `<td class="cc ${tint(i)} ${match(i)?'':'dim'}" title="${esc(i.nota)}">${i.cl?'<b>Chiuso</b>':`<b>${i.free} liberi</b>`}<small>${i.u}/${i.c} prenotati${i.bl&&!i.cl?` · ${i.bl} bloccati`:''}</small>${i.nota?`<small class="nt">${esc(i.nota)}</small>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}).join('');
+ }else{
+  const lead=(start.getDay()+6)%7;
+  body=`<div class="mo"><div class="mh">${GG.map(g=>`<span>${g}</span>`).join('')}</div><div class="mg">${'<div class="md emp"></div>'.repeat(lead)}${days.map(d=>{
+   const rows=svcs.map(k=>{if(d<today||!openDay(k,d)&&key(d)!==key(today))return '';let c=0,u=0,bl=0,free=0,cl=0,n=0;slotsFor(k,d).forEach(t=>{const i=slotInfo(k,d,t);if(!match(i))return;acc(i);c+=i.c;u+=i.u;bl+=i.bl;free+=i.free;cl+=i.cl?1:0;n++});if(!n)return '';const pu=Math.round(u/c*100),pb=Math.round(bl/c*100);
+    return `<div class="ml"><span>${SH[k]}</span><div class="tr"><i style="width:${pu}%"></i><i class="blk" style="width:${Math.min(100-pu,pb)}%"></i></div><span class="nw">${free} lib.</span></div>`}).join('');
+   return `<button class="md${key(d)===key(today)?' td':''}${d<today?' past':''}" data-day="${key(d)}"><b>${d.getDate()}</b>${rows||`<small>${d<today?'':'chiuso'}</small>`}</button>`}).join('')}</div></div><p class="sim">Clicca un giorno per aprire la sua settimana. Barra piena: posti prenotati; a righe: posti bloccati.</p>`;
+ }
+ const pc=tot.c?Math.round((tot.u+tot.bl)/tot.c*100):0;
+ return `<section id="secCal"><div class="adm-h" style="padding:28px 0 10px"><div><h2 style="font-size:26px">Calendario occupazione</h2><p style="margin:4px 0 0;color:var(--soft)">Slot occupati e liberi per settimana o per mese</p></div></div>
+ <div class="filters"><div style="flex:0 1 auto"><span class="l" style="display:block;font-size:14px;color:var(--soft);margin-bottom:4px">Vista</span><div class="seg"><button data-cv="settimana" aria-pressed="${F.cv==='settimana'}">Settimana</button><button data-cv="mese" aria-pressed="${F.cv==='mese'}">Mese</button></div></div>
+ <div><label for="cS">Servizio</label><select id="cS"><option value="">Tutti i servizi</option>${ORDER.map(k=>`<option value="${k}" ${F.cs===k?'selected':''}>${S[k].t}</option>`).join('')}</select></div>
+ <div><label for="cFi">Mostra</label><select id="cFi">${[['','Tutti gli slot'],['liberi','Solo con posti liberi'],['pieni','Solo completi o chiusi'],['prenotati','Solo con prenotazioni'],['bloccati','Solo con blocchi']].map(([v,l])=>`<option value="${v}" ${F.cf===v?'selected':''}>${l}</option>`).join('')}</select></div>
+ <div style="flex:2 1 260px"><span class="l" style="display:block;font-size:14px;color:var(--soft);margin-bottom:4px">Periodo</span><div class="cal-h" style="margin:0"><button id="cPrev">‹</button><b>${title}</b><button id="cNext">›</button><button id="cToday">Oggi</button></div></div></div>
+ <div class="kpi"><div><b>${tot.n}</b><span>Slot ${F.cf?'filtrati':'aperti'} nel periodo</span></div><div><b>${tot.u}</b><span>Posti prenotati</span></div><div><b>${tot.free}</b><span>Posti liberi</span></div><div><b>${pc}%</b><span>Occupazione (prenotati + bloccati)</span></div></div>
+ <div class="leg"><span><i class="t-p0"></i>Libero</span><span><i class="t-p1"></i>Fino al 40%</span><span><i class="t-p2"></i>40–75%</span><span><i class="t-p3"></i>Oltre 75%</span><span><i class="t-full"></i>Completo</span><span><i class="t-cl"></i>Chiuso</span></div>
+ ${body}</section>`}
+function U(){if(API)return SESS&&SESS.user||null;let u=null;try{u=sessionStorage.getItem('ssp-user')}catch(e){u=window._u}return (DB.users||[]).find(x=>x.u===u&&x.attivo!==false)||null}
+const W=()=>U()?.ruolo==='Amministratore';
+function setU(u){if(API&&!u){SESS=null;saveSess();LOADED=false;return}try{u?sessionStorage.setItem('ssp-user',u):sessionStorage.removeItem('ssp-user')}catch(e){}window._u=u}
+function seedUsers(){DB.users=[{u:'segreteria',pw:'admin2026',nome:'Segreteria',ruolo:'Amministratore'},{u:'sacrestia',pw:'admin2026',nome:'Fra Marco (Sacrestia)',ruolo:'Amministratore'},{u:'accoglienza',pw:'lettura2026',nome:'Volontari accoglienza',ruolo:'Sola lettura'}]}
+async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
+function changePw(x){document.title='Cambia password · Area amministratore';
+ app.innerHTML=`<div class="wrap"><div class="box" style="max-width:440px;margin:48px auto"><h1 style="font-size:30px;margin-bottom:6px">Cambia password</h1><p style="margin:0 0 16px;color:var(--soft)">${x.cambiaPw?'Al primo accesso scegli una password personale.':'Scegli una nuova password.'}</p>
+ <form id="cpf" novalidate><label class="l" for="cp1">Nuova password</label><input type="password" id="cp1" autocomplete="new-password"><label class="l" for="cp2" style="margin-top:12px">Ripeti la nuova password</label><input type="password" id="cp2" autocomplete="new-password"><div class="err" id="cpe"></div><button class="pill" style="margin-top:10px">Salva password</button>${x.cambiaPw?'':' <button type="button" class="sb" id="cpx">Annulla</button>'}</form></div></div>`;
+ const g=id=>document.getElementById(id);if(g('cpx'))g('cpx').onclick=()=>admin();
+ g('cpf').onsubmit=async e=>{e.preventDefault();const a=g('cp1').value,b=g('cp2').value;if(a.length<8)return g('cpe').textContent='La password deve avere almeno 8 caratteri.';if(a!==b)return g('cpe').textContent='Le due password non coincidono.';if(API){try{const r=await api('changePw',{pw:a});SESS.user=r.user;saveSess();loading();await apiLoad();toast('Password aggiornata');admin()}catch(er){if(er.message==='SESSIONE_SCADUTA'){SESS=null;saveSess();return login()}g('cpe').textContent=er.message}return}x.pwh=await sha(a);delete x.pw;delete x.cambiaPw;persist();admin()};
+ g('cp1').focus()}
+function login(){document.title='Accesso · Area amministratore';
+ app.innerHTML=`<div class="wrap"><div class="box" style="max-width:440px;margin:48px auto"><h1 style="font-size:32px;margin-bottom:6px">Area amministratore</h1><p style="margin:0 0 16px;color:var(--soft)">Accedi con le credenziali fornite dalla Segreteria.</p>
+ <form id="lf" novalidate><label class="l" for="lu">Utente</label><input type="text" id="lu" autocomplete="username"><label class="l" for="lp" style="margin-top:12px">Password</label><input type="password" id="lp" autocomplete="current-password"><div class="err" id="le"></div><button class="pill" style="margin-top:10px">Accedi</button></form>
+ ${API?'':`<div class="rules" style="margin-top:20px;padding:12px 16px;font-size:14px"><b>Utenti di prova</b><br>segreteria / admin2026 · Amministratore<br>sacrestia / admin2026 · Amministratore<br>accoglienza / lettura2026 · Sola lettura</div>`}</div></div>`;
+ document.getElementById('lf').onsubmit=async e=>{e.preventDefault();const u=document.getElementById('lu').value.trim().toLowerCase(),pw=document.getElementById('lp').value;if(API){const le=document.getElementById('le'),bt=e.target.querySelector('button');bt.disabled=true;le.textContent='';try{const r=await api('login',{u,pw});SESS={token:r.token,user:r.user};saveSess();if(r.user.cambiaPw)return changePw(r.user);loading();await apiLoad();admin()}catch(er){le.textContent=er.message;bt.disabled=false}return}const ph=await sha(pw),x=DB.users.find(y=>y.u===u&&(y.pwh?y.pwh===ph:y.pw===pw)&&y.attivo!==false);if(!x)return document.getElementById('le').textContent='Utente o password non corretti.';setU(x.u);x.ultimo=new Date().toISOString();persist();x.cambiaPw?changePw(x):admin()};
+ document.getElementById('lu').focus()}
+function usersHtml(){if(!W())return '';const me=U();return `<section id="secUsr"><div class="adm-h" style="padding:28px 0 10px"><div><h2 style="font-size:26px">Utenti e permessi</h2><p style="margin:4px 0 0;color:var(--soft)">Gli amministratori sono al massimo due e non se ne possono aggiungere. Gli altri utenti sono in sola lettura: vedono prenotazioni, celebret, calendario, blocchi ed email, ma non possono modificare nulla.</p></div><button class="sb" id="myPw">Cambia la mia password</button></div>
+ <div class="tw"><table><thead><tr><th>Nome</th><th>Utente</th><th>Ruolo</th><th>Ultimo accesso</th><th></th></tr></thead><tbody>${DB.users.map(x=>`<tr><td>${esc(x.nome)}${x.u===me.u?' <small>(tu)</small>':''}${x.attivo===false?' <span class="st x">Disattivato</span>':''}</td><td>${esc(x.u)}</td><td>${x.ruolo==='Amministratore'?'<span class="st c">Amministratore</span>':'<span class="st v">Sola lettura</span>'}</td><td class="nw">${x.ultimo?new Date(x.ultimo).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'}):'—'}</td><td>${x.u===me.u||x.ruolo==='Amministratore'?'':`<button class="sb" data-tog="${esc(x.u)}">${x.attivo===false?'Riattiva':'Disattiva'}</button>`}</td></tr>`).join('')}</tbody></table></div>
+ <h3 style="font-size:19px;margin:18px 0 8px">Aggiungi utente</h3><div class="filters"><div><label for="nuN">Nome</label><input type="text" id="nuN" placeholder="Es. Suor Chiara"></div><div><label for="nuU">Utente</label><input type="text" id="nuU" placeholder="es. chiara"></div><div><label for="nuP">Password</label><input type="text" id="nuP"></div><div style="flex:0 0 auto"><button class="pill" id="nuAdd">Aggiungi</button></div></div><div class="err" id="nuE"></div><p class="legend">I nuovi utenti sono sempre in sola lettura.</p></section>`}
+function bindUsers(){if(!W())return;const g=id=>document.getElementById(id);g('myPw').onclick=()=>changePw(U());
+ app.querySelectorAll('[data-tog]').forEach(x=>x.onclick=()=>{const u=DB.users.find(y=>y.u===x.dataset.tog);if(!u||u.ruolo==='Amministratore')return;u.attivo=u.attivo===false;persist();admin()});
+ g('nuAdd').onclick=()=>{const n=g('nuN').value.trim(),u=g('nuU').value.trim().toLowerCase(),pw=g('nuP').value,ro='Sola lettura';if(!n||!u||!pw)return g('nuE').textContent='Compila nome, utente e password.';if(!/^[a-z0-9._-]{3,}$/.test(u))return g('nuE').textContent='Utente: almeno 3 caratteri tra lettere minuscole, numeri, punto o trattino.';if(DB.users.some(x=>x.u===u))return g('nuE').textContent='Questo nome utente esiste già.';if(pw.length<8)return g('nuE').textContent='La password deve avere almeno 8 caratteri.';DB.users.push({u,pw,nome:n,ruolo:ro});persist();admin();document.getElementById('secUsr').scrollIntoView({block:'start'})}}
+function admin(){
+ if(!U())return login();
+ if(API&&!LOADED){loading();apiLoad().then(admin).catch(e=>{if(e.message==='SESSIONE_SCADUTA'){SESS=null;saveSess();login()}else app.innerHTML=`<div class="wrap"><p class="warn" style="margin:40px 0">Impossibile caricare i dati: ${esc(e.message)}</p></div>`});return}
+ document.title='Area amministratore · Prenotazioni';
+ const all=DB.bookings,act=all.filter(b=>b.stato!=='Annullata'),fut=act.filter(b=>b.date>=key(today));
+ const w7=new Date(today);w7.setDate(w7.getDate()+7);
+ const list=all.filter(b=>(!F.svc||b.svc===F.svc)&&(!F.stato||b.stato===F.stato)&&(!F.from||b.date>=F.from)&&(!F.q||(b.id+' '+b.data.nome+' '+b.data.cognome+' '+b.data.gruppo+' '+b.data.email+(b.data.cel?' '+b.data.cel.nome+' '+b.data.cel.cognome+' '+b.data.cel.diocesi:'')).toLowerCase().includes(F.q.toLowerCase()))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const days=[...new Set(fut.map(b=>b.date).concat(DB.blocks.filter(x=>!x.removed&&x.date>=key(today)).map(x=>x.date)))].sort();if(!F.occD||!days.includes(F.occD))F.occD=days[0]||key(today);
+ const od=pd(F.occD);
+ const occ=ORDER.map(k=>{if(!openDay(k,od)&&key(od)!==key(today))return '';return `<h3 style="font-size:18px;margin:6px 0 2px">${S[k].t}</h3>`+slotsFor(k,od).map(t=>{const kk=F.occD+t,u=usedBy(k,kk),c=S[k].cap,cl=closed(k,kk),bl=cl?Math.max(0,c-u):Math.min(blocked(k,kk),Math.max(0,c-u)),pc=Math.min(100,Math.round(u/c*100)),pb=Math.min(100-pc,Math.round(bl/c*100)),nt=actBlocks(k,kk).map(x=>x.nota).join(', ');return `<div class="r"><span class="nw">ore ${t}</span><div class="tr" role="img" aria-label="${u} prenotati, ${bl} bloccati su ${c} posti" style="display:flex"><i class="${pc>=100?'full':''}" style="width:${pc}%"></i><i class="blk" style="width:${pb}%"></i></div><span class="nw">${u}/${c}${bl?` · <span class="bt">${cl?'chiuso':bl+' bloccati'}</span>`:''}</span></div>${nt?`<div class="bn">${esc(nt)}</div>`:''}`}).join('')}).join('');
+ app.innerHTML=`<div class="wrap"><div class="adm-h"><div><h1>Area amministratore</h1><p style="margin:4px 0 0;color:var(--soft)">Connesso come <b>${esc(U().nome)}</b> · <span class="st ${W()?'c':'v'}">${esc(U().ruolo)}</span>${W()?'':' · puoi consultare prenotazioni e informazioni, senza modificarle'}</p></div><div class="act"><a class="pill ghost" href="#home">Vai al sito pubblico</a>${API?'':'<button class="sb" data-w id="reset">Ripristina dati di esempio</button>'}<button class="sb" id="logout">Esci</button></div></div>
+ <nav class="jump" aria-label="Sezioni"><button data-go="secPren">Prenotazioni</button><button data-go="secCal">Calendario occupazione</button><button data-go="secBlk">Blocchi degli slot</button><button data-go="secOcc">Occupazione del giorno</button><button data-go="secMail">Email inviate</button>${W()?'<button data-go="secUsr">Utenti e permessi</button>':''}</nav>
+ <div class="kpi" id="secPren"><div><b>${act.filter(b=>b.celebret&&b.celebret.stato!=='Idoneo').length}</b><span>Celebret da verificare</span></div><div><b>${fut.filter(b=>pd(b.date)<=w7).length}</b><span>Prenotazioni nei prossimi 7 giorni</span></div><div><b>${fut.reduce((a,b)=>a+b.n,0)}</b><span>Persone attese</span></div><div><b>${eur(fut.reduce((a,b)=>a+(+b.offerta||0),0))}</b><span>Totale offerte libere</span></div></div>
+ <div class="filters"><div><label for="fS">Servizio</label><select id="fS"><option value="">Tutti</option>${ORDER.map(k=>`<option value="${k}" ${F.svc===k?'selected':''}>${S[k].t}</option>`).join('')}</select></div>
+ <div><label for="fT">Stato</label><select id="fT"><option value="">Tutti</option>${['Confermata','Annullata'].map(s=>`<option ${F.stato===s?'selected':''}>${s}</option>`).join('')}</select></div>
+ <div><label for="fD">Dal giorno</label><input type="text" id="fD" placeholder="aaaa-mm-gg" value="${esc(F.from)}"></div>
+ <div style="flex:2 1 220px"><label for="fQ">Cerca</label><input type="text" id="fQ" placeholder="Codice, nome, gruppo, email" value="${esc(F.q)}"></div></div>
+ <div class="tw"><table><thead><tr><th>Data e ora</th><th>Codice</th><th>Servizio</th><th>Gruppo / referente</th><th>Persone</th><th>Importo</th><th>Stato</th><th>Azioni</th></tr></thead><tbody>
+ ${list.length?list.map(b=>`<tr><td class="nw">${pd(b.date).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}<br>ore ${b.time}</td><td class="nw">${esc(b.id)}</td><td>${S[b.svc].t}</td><td><b>${esc(b.data.gruppo||'—')}</b><br>${esc(b.data.nome+' '+b.data.cognome)} · <span style="overflow-wrap:anywhere">${esc(b.data.email)}</span>${b.data.cell?`<br><small>+39 ${esc(b.data.cell)}</small>`:''}${b.data.prov||b.data.naz?`<br><small>${esc([b.data.citta,b.data.prov?'('+b.data.prov+')':'',b.data.cap,b.data.naz].filter(Boolean).join(' '))}</small>`:''}${b.data.ag?`<br><small>Agenzia: <b>${esc(b.data.ag.nome)}</b> · ${esc(b.data.ag.ref)} · ${esc(b.data.ag.tel)} · <span style="overflow-wrap:anywhere">${esc(b.data.ag.email)}</span></small>`:''}${+b.data.dis?`<br><small>${esc(b.data.dis)} con disabilità</small>`:''}${b.data.scuola?`<br><small>${esc(b.data.scuola.alunni)} alunni · ${esc(b.data.scuola.accompagnatori)} accompagnatori · attività ${esc((b.data.scuola.attivita||[]).join(', '))}</small>`:''}</td><td class="n">${b.n}</td><td class="n nw">${b.importo?eur(b.importo):'offerta'}</td><td><span class="st ${b.stato==='Confermata'?'c':b.stato==='Annullata'?'x':'w'}">${b.stato}</span>${b.celebret&&b.stato!=='Annullata'?`<br><span class="st ${CST[b.celebret.stato]||'v'}" style="margin-top:4px">Celebret: ${esc((b.celebret.stato||'Da verificare').toLowerCase())}</span>`:''}</td>
+ <td><div class="act">${b.stato==='Da confermare'?`<button class="sb ok" data-w data-a="c" data-id="${esc(b.id)}">Conferma</button>`:''}${b.celebret?`<button class="sb${b.celebret.stato==='Idoneo'?'':' ok'}" data-a="v" data-id="${esc(b.id)}">Celebret</button>`:''}${b.stato!=='Annullata'?`<button class="sb" data-w data-a="x" data-id="${esc(b.id)}">Annulla</button>`:''}<button class="sb" data-a="m" data-id="${esc(b.id)}">Email</button></div></td></tr>`).join(''):`<tr><td colspan="8" class="empty">Nessuna prenotazione con questi filtri.</td></tr>`}</tbody></table></div>
+ ${calHtml()}
+ <section class="blocks" id="secBlk"><div class="adm-h" style="padding:28px 0 10px"><div><h2 style="font-size:26px">Blocchi degli slot</h2><p style="margin:4px 0 0;color:var(--soft)">Messe interne, guide del Santuario, chiusure: gli slot chiusi spariscono dal calendario pubblico, quelli parziali mostrano meno posti.</p></div><button class="pill" data-w id="newBlk">Blocca uno slot</button></div>
+ ${(()=>{const bl=DB.blocks.filter(x=>F.showOld||(!x.removed&&x.date>=key(today))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));return `<div class="tw"><table><thead><tr><th>Data e ora</th><th>Servizio</th><th>Blocco</th><th>Nota</th><th>Inserito da</th><th>Stato</th><th></th></tr></thead><tbody>${bl.length?bl.map(x=>`<tr><td class="nw">${pd(x.date).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})}<br>ore ${x.time}</td><td>${S[x.svc].t}</td><td class="nw">${x.all?'Slot intero':x.sala?'Sala occupata<br><small>max '+S[x.svc].sala+' persone</small>':x.posti+' posti'}</td><td>${esc(x.nota)}</td><td>${esc(x.by)}<br><small>${new Date(x.at).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})}</small></td><td>${x.removed?`<span class="st x">Rimosso</span><br><small>da ${esc(x.removedBy)}, ${new Date(x.removed).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})}</small>`:'<span class="st v">Attivo</span>'}</td><td>${x.removed?'':`<button class="sb" data-w data-unb="${esc(x.id)}">Togli blocco</button>`}</td></tr>`).join(''):`<tr><td colspan="7" class="empty">Nessun blocco attivo.</td></tr>`}</tbody></table></div><label class="chk" style="margin-top:10px"><input type="checkbox" id="showOld" ${F.showOld?'checked':''}><span>Mostra anche i blocchi rimossi o passati</span></label>`})()}</section>
+ <div class="two"><section id="secOcc"><h2>Occupazione del giorno</h2><label class="l" for="oD">Giorno</label><select id="oD" style="max-width:280px;margin-bottom:14px">${days.map(d=>`<option value="${d}" ${d===F.occD?'selected':''}>${fmt(pd(d))}</option>`).join('')}</select><div class="occ">${occ}</div><p class="sim">Contano solo le prenotazioni non annullate.</p></section>
+ <section id="secMail"><h2>Email inviate</h2><div class="out">${DB.mail.map(m=>`<button data-m="${esc(m.id)}"><b>${esc(m.subj)}</b><small>A ${esc(m.to)} · ${new Date(m.at).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})}</small></button>`).join('')}</div>${API?'':'<p class="sim">Simulazione: le email sono registrate qui ma non spedite.</p>'}</section></div></div>`;
+ const g=id=>document.getElementById(id);
+ g('fS').onchange=e=>{F.svc=e.target.value;admin()};g('fT').onchange=e=>{F.stato=e.target.value;admin()};
+ g('fD').onchange=e=>{F.from=e.target.value.trim();admin()};
+ g('fQ').oninput=e=>{F.q=e.target.value;clearTimeout(window._q);window._q=setTimeout(()=>{admin();const q=g('fQ');q.focus();q.setSelectionRange(q.value.length,q.value.length)},300)};
+ if(g('oD'))g('oD').onchange=e=>{F.occD=e.target.value;admin()};
+ if(g('reset'))g('reset').onclick=()=>{seedDB();admin()};
+ if(g('newBlk'))g('newBlk').onclick=blockForm;
+ const keepCal=()=>{admin();document.getElementById('secCal').scrollIntoView({block:'start'})};
+ app.querySelectorAll('[data-cv]').forEach(x=>x.onclick=()=>{F.cv=x.dataset.cv;keepCal()});
+ g('cS').onchange=e=>{F.cs=e.target.value;keepCal()};g('cFi').onchange=e=>{F.cf=e.target.value;keepCal()};
+ const shift=n=>{const d=pd(F.cd);if(F.cv==='settimana')d.setDate(d.getDate()+7*n);else{d.setDate(1);d.setMonth(d.getMonth()+n)}F.cd=key(d);keepCal()};
+ g('cPrev').onclick=()=>shift(-1);g('cNext').onclick=()=>shift(1);g('cToday').onclick=()=>{F.cd=key(today);keepCal()};
+ app.querySelectorAll('[data-day]').forEach(x=>x.onclick=()=>{F.cd=x.dataset.day;F.cv='settimana';keepCal()});
+ app.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>document.getElementById(x.dataset.go).scrollIntoView({block:'start',behavior:'smooth'}));g('showOld').onchange=e=>{F.showOld=e.target.checked;admin()};
+ app.querySelectorAll('[data-unb]').forEach(x=>x.onclick=()=>{const bk=DB.blocks.find(y=>y.id===x.dataset.unb);if(!bk)return;bk.removed=new Date().toISOString();bk.removedBy=U().nome;persist();admin()});
+ app.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>{const b=DB.bookings.find(y=>y.id===x.dataset.id);if(!b)return;
+  if(x.dataset.a==='v'){showCelebret(b);return}
+  if(x.dataset.a==='m'){const m=DB.mail.find(y=>y.bid===b.id);if(m)showMail(m.id);return}
+  if(!W())return;b.stato=x.dataset.a==='c'?'Confermata':'Annullata';sendMail(b,x.dataset.a==='c'?'confermata':'annullata');persist();admin();showMail(DB.mail[0].id)});
+ app.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>showMail(x.dataset.m));
+ g('logout').onclick=()=>{setU(null);login()};
+ if(W()){app.querySelector('.wrap').insertAdjacentHTML('beforeend',usersHtml());bindUsers()}
+ else app.querySelectorAll('[data-w]').forEach(x=>x.remove());
+}
+document.getElementById('mdX').onclick=()=>document.getElementById('mdlg').close();
+document.getElementById('mdlg').addEventListener('click',e=>{if(e.target.id==='mdlg')e.target.close()});
+if(API){DB={bookings:[],mail:[],blocks:[],users:[]}}else{
+if(!DB||!Array.isArray(DB.bookings))seedDB();
+if(!Array.isArray(DB.blocks)){DB.blocks=[];seedBlocks();persist()}
+if(!Array.isArray(DB.users)){seedUsers();persist()}
+if(!DB.users.some(x=>x.u==='annamaria')){DB.users.push({u:'annamaria',pwh:'57a2a832b2c003d24739fa75f54273e67c9a65266e9afe5351166e8bf18c9cbe',nome:'Annamaria Sarnelli',email:'sarnelliannamaria29@gmail.com',ruolo:'Amministratore',cambiaPw:true});persist()}
+}
+async function modifica(id,tok){st=null;document.title='Change participants · Bookings';loading();let r;
+ try{r=await api('manage',{id,tok})}catch(e){app.innerHTML=`<div class="wrap" style="padding:40px 0 60px"><h1>Change booking</h1><p class="warn">${esc(e.message)}</p><a href="#home">← Back to services</a></div>`;return}
+ const b=r.booking,e=r.edit,s=S[b.svc];const opts=[];if(e.ok)for(let i=e.min;i<=e.max;i++)opts.push(i);
+ app.innerHTML=`<div class="wrap" style="padding:32px 0 60px;max-width:640px"><h1>Change the number of participants</h1>
+ <div class="box"><dl class="sum"><dt>Code</dt><dd>${esc(b.id)}</dd><dt>Service</dt><dd>${esc(s.t)}</dd><dt>Date</dt><dd>${fmt(pd(b.date))}</dd><dt>Time</dt><dd>${esc(b.time)}</dd><dt>Group leader</dt><dd>${esc(b.nome+' '+b.cognome)}</dd>${b.gruppo?`<dt>Group</dt><dd>${esc(b.gruppo)}</dd>`:''}<dt>Current participants</dt><dd><b id="curN">${esc(b.n)}</b></dd></dl>
+ ${e.ok?`<label class="l" for="newN" style="margin-top:16px">New number of participants (from ${e.min} to ${e.max})</label><select id="newN" style="max-width:220px">${opts.map(o=>`<option ${o==b.n?'selected':''}>${o}</option>`).join('')}</select>
+ <p class="err" id="err" role="alert"></p><button class="pill" id="saveN" style="margin-top:12px">Save the change</button>`:`<p class="warn">${esc(TL(e.motivo||'Modifica non disponibile.'))}</p>`}
+ ${s.mailAvviso?`<p class="hl" style="margin-top:18px"><b>${s.mailAvviso}</b></p>`:''}</div><p style="margin-top:16px"><a href="#home">← Back to services</a></p></div>`;
+ const bt=document.getElementById('saveN');if(bt)bt.onclick=async()=>{const er=document.getElementById('err');er.textContent='';bt.disabled=true;bt.textContent='Saving…';
+  try{const x=await api('changeN',{id,tok,n:+document.getElementById('newN').value});document.getElementById('curN').textContent=x.booking.n;bt.textContent='Saved';er.style.color='inherit';er.textContent=x.invariato?'The number was already this: nothing changed.':'Done! We have sent you a confirmation email with the new number.';setTimeout(()=>{bt.disabled=false;bt.textContent='Save the change'},1500)}
+  catch(e2){bt.disabled=false;bt.textContent='Save the change';er.textContent=e2.message}}}
+async function route(){const h=location.hash.slice(1);
+ if(h==='admin'&&LANG!=='it'){location.replace('index.html#admin');return}
+ const mm=/^modifica\/(SP-[A-Z]{2}-\d+)\/([a-f0-9]{32,})$/.exec(h);if(mm){if(API){await modifica(mm[1],mm[2])}else{app.innerHTML='<div class="wrap"><p class="warn" style="margin:40px 0">Changes are only available with the online service.</p></div>'}window.scrollTo(0,0);return}
+ if(API&&h!=='admin'){LOADED=false;loading();try{await pubLoad()}catch(e){app.innerHTML=`<div class="wrap"><p class="warn" style="margin:40px 0">The booking service cannot be reached at the moment. Please try again in a few minutes.</p></div>`;return}if(location.hash.slice(1)!==h)return}
+ if(h==='admin'){st=null;admin()}else if(h==='scuole'){st=null;S.museo.off?offPage('museo'):scuole()}else if(S[h]&&S[h].off){st=null;offPage(h)}else if(S[h])service(h);else{st=null;home()}window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+document.getElementById('lngSw').onclick=e=>{e.preventDefault();location.href=e.currentTarget.getAttribute('href')+(location.hash==='#admin'?'':location.hash)};
+if(API)document.getElementById("protoNote")?.remove();
+route();
+}
+</script>
+</body>
+</html>
