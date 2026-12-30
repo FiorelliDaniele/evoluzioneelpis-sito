@@ -255,7 +255,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 const S={
  messe:{t:"Holy Masses",sub:"Booking a <b>Holy Mass</b> for groups",icon:"i-candle",cap:160,max:160,min:10,price:0,
   bullets:["For pilgrim groups and parishes","Only with your own celebrant","Groups of up to 160 people"],
-  desc:"Attend or celebrate Holy Mass in the Shrine where Francis stripped himself of everything before the Bishop, and where Saint Carlo Acutis rests.",
+  desc:"Attend or celebrate Holy Mass in the Shrine where Francis stripped himself of everything before the Bishop, and where the mortal remains of Saint Carlo Acutis are kept.",
   days:[0,1,2,3,4,5,6],festivi:true,slots:{fer:["09:00","10:00","11:00","12:00","15:00","16:00"],fest:["08:30","17:00"]},
   info:"The booking guarantees the places for the group. Priests who wish to concelebrate or preside must present their celebret in the sacristy.",
   rules:'<b class="hl">Holy Masses can only be booked if the group has its own celebrant.</b>Please arrive 10 minutes early. The celebration lasts at most 40 minutes. Taking photos during the celebration is not allowed.',
@@ -495,7 +495,7 @@ function showMail(id){const m=DB.mail.find(x=>x.id===id);if(!m)return;document.g
 function home(){
  document.title="Bookings · Shrine of the Renunciation, Assisi";
  app.innerHTML=`<section class="hero">${heroSvg()}<div class="wrap"><div class="txt"><h1>Book your visit to the Shrine of the Renunciation</h1><p>Masses, catechesis and visits in the place where Francis stripped himself of everything before the Bishop of Assisi.</p></div></div></section>
- <div class="wrap"><div class="intro"><p>Welcome! The Shrine is glad to welcome pilgrims and visitors to the church of Santa Maria Maggiore, where Saint Carlo Acutis rests, and to the Bishop's Palace, home of the Old Gate that Saint Francis passed through many times in his life. Entry to the church is free for individual worshippers. Groups (parishes, schools, associations, agencies) must book, so that we can welcome them properly and avoid waiting.</p><p>Choose below the service you would like to book. For special requests please contact the Shrine office on +39 075.6971311.</p></div>
+ <div class="wrap"><div class="intro"><p>Welcome! The Shrine is glad to welcome pilgrims and visitors to the church of Santa Maria Maggiore, where the mortal remains of Saint Carlo Acutis are kept, and to the Bishop's Palace, home of the Old Gate that Saint Francis passed through many times in his life. Entry to the church is free for individual worshippers. Groups (parishes, schools, associations, agencies) must book, so that we can welcome them properly and avoid waiting.</p><p>Choose below the service you would like to book. For special requests please contact the Shrine office on +39 075.6971311.</p></div>
  <div class="grid">${ORDER.map(k=>{const s=S[k];return `<a class="card${s.off?' off':''}" href="#${k}"><svg aria-hidden="true"><use href="#${s.icon}"/></svg><h3>${s.t}</h3><ul>${s.bullets.map(b=>`<li>${b}</li>`).join('')}</ul><span class="go">${s.off?'Coming soon':'Continue <span aria-hidden="true">→</span>'}</span></a>`}).join('')}</div>
  ${API?'':'<p class="note">Demo prototype: availability, times and prices are sample data.</p>'}</div>`;
 }
